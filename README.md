@@ -8,4 +8,3 @@
 \-MIA: (en lugar de morderlo, frena el golpe y rodea su cuello con fuerza mientras los recuerdos de toda su vida juntos inundan su mente) Jhonny... ¡Te amo!
 
 \-JHONNY: (la estrecha contra su pecho llorando de alivio) Estás conmigo, Mia.
-<img width="459" height="362" alt="johnny" src="https://github.com/user-attachments/assets/81998745-9dc6-4247-8855-51214837b568" />
