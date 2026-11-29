@@ -6,8 +6,8 @@ DROP TABLE IF EXISTS fact_vivienda;
 
 CREATE TABLE fact_vivienda (
     -- Claves
-    cod_municipio                         INT            NOT NULL,
-    periodo                               INT            NOT NULL,
+    cod_municipio                         SMALLINT            NOT NULL,
+    periodo                               SMALLINT            NOT NULL,
 
     -- Hogares y parque de viviendas
     num_total_hogares                     INT,

@@ -5,8 +5,8 @@
 DROP TABLE IF EXISTS fact_vivienda_ccaa;
 
 CREATE TABLE fact_vivienda_ccaa (
-    cod_ccaa INT NOT NULL,
-    periodo INT   NOT NULL,
+    cod_ccaa SMALLINT NOT NULL,
+    periodo SMALLINT   NOT NULL,
     indice_ipv DECIMAL(6,3),
     Salario_medio DECIMAL(6,3) ,
     viviendas_terminadas INT , 
