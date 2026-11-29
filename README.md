@@ -25,3 +25,6 @@
 -  tasa_infracciones_penales
 -  rentabilidad_bruta_alquiler
 
+  < img width="902" height="362" alt="Clases Enriquecimiento drawio" src="https://github.com/user-attachments/assets/df6dec1f-3e0b-4ccf-8403-967e29b63ac6" />
+
+
