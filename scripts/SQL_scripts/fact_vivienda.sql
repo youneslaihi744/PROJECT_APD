@@ -6,7 +6,7 @@ DROP TABLE IF EXISTS fact_vivienda;
 
 CREATE TABLE fact_vivienda (
     -- Claves
-    cod_municipio                         SMALLINT            NOT NULL,
+    cod_municipio                         INT            NOT NULL,
     periodo                               SMALLINT            NOT NULL,
 
     -- Hogares y parque de viviendas
@@ -68,8 +68,10 @@ CREATE TABLE fact_vivienda (
     CONSTRAINT pk_fact_vivienda PRIMARY KEY (cod_municipio, periodo),
 
     CONSTRAINT fk_vivienda_region FOREIGN KEY (cod_municipio)
-        REFERENCES dim_municipio (cod_municipio),
+        REFERENCES dim_municipio (cod_municipio)
+        ON DELETE CASCADE,
 
     CONSTRAINT fk_vivienda_fecha FOREIGN KEY (periodo)
         REFERENCES fecha (periodo)
+        ON DELETE CASCADE
 );

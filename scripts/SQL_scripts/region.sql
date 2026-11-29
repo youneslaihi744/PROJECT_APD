@@ -31,12 +31,12 @@ CREATE TABLE dim_provincia (
 
 -- 3. Nivel Base / Grano: Municipio (Apunta a Provincia)
 CREATE TABLE dim_municipio (
-    cod_municipio   SMALLINT     NOT NULL,
+    cod_municipio   INT     NOT NULL,
     municipio       VARCHAR(50)  NOT NULL,
     cod_provincia   SMALLINT     NOT NULL,
 
     CONSTRAINT pk_dim_municipio PRIMARY KEY (cod_municipio),
     CONSTRAINT fk_municipio_provincia FOREIGN KEY (cod_provincia) 
         REFERENCES dim_provincia(cod_provincia),
-    CONSTRAINT ck_municipio_id CHECK (cod_municipio BETWEEN 0 AND 9999)
+    CONSTRAINT ck_municipio_id CHECK (cod_municipio BETWEEN 0 AND 99999)
 );

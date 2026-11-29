@@ -17,8 +17,10 @@ CREATE TABLE fact_vivienda_ccaa (
     CONSTRAINT pk_region PRIMARY KEY (cod_ccaa, periodo),
     -- Declaración de claves ajenas
     CONSTRAINT fk_vivienda_comunidad_autonoma FOREIGN KEY (cod_ccaa) 
-        REFERENCES dim_ccaa (cod_ccaa),
+        REFERENCES dim_ccaa (cod_ccaa)
+        ON DELETE CASCADE,
         
-    CONSTRAINT fk_vivienda_fecha FOREIGN KEY (periodo) 
+    CONSTRAINT fk_vivienda_fecha_ccaa FOREIGN KEY (periodo) 
         REFERENCES fecha (periodo)
+        ON DELETE CASCADE
 );
