@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>aspectos_sociales_a_columnas</name>
+    <description>Pivota aspectos_sociales_completo.csv a una columna por indicador</description>
+    <extended_description/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters></parameters>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <capture_step_performance>N</capture_step_performance>
+    <step_performance_capturing_delay>1000</step_performance_capturing_delay>
+    <step_performance_capturing_size_limit>100</step_performance_capturing_size_limit>
+    <key_for_session_key/>
+    <is_key_private>N</is_key_private>
+  </info>
+  <notepads>
+    <notepad>
+      <note>Pasa aspectos_sociales_completo.csv (formato largo: municipio x indicador x año) a formato columna:
+una fila por municipio y año, con una columna numerica por indicador.
+- '..' y '""' -&gt; vacio (null). Numeros INE '1.012' / '180,5' -&gt; 1012 / 180.5
+- Salida: separador ';', decimal '.', UTF-8.</note>
+      <xloc>80</xloc><yloc>220</yloc><width>620</width><heigth>80</heigth>
+      <fontname>Segoe UI</fontname><fontsize>9</fontsize><fontbold>N</fontbold><fontitalic>N</fontitalic>
+      <fontcolorred>14</fontcolorred><fontcolorgreen>58</fontcolorgreen><fontcolorblue>90</fontcolorblue>
+      <backgroundcolorred>201</backgroundcolorred><backgroundcolorgreen>232</backgroundcolorgreen><backgroundcolorblue>251</backgroundcolorblue>
+      <bordercolorred>14</bordercolorred><bordercolorgreen>58</bordercolorgreen><bordercolorblue>90</bordercolorblue>
+    </notepad>
+  </notepads>
+  <order>
+    <hop><from>Leer aspectos_sociales_completo.csv</from><to>Limpiar municipio y valor</to><enabled>Y</enabled></hop>
+    <hop><from>Limpiar municipio y valor</from><to>Ordenar por municipio y año</to><enabled>Y</enabled></hop>
+    <hop><from>Ordenar por municipio y año</from><to>Indicadores a columnas</to><enabled>Y</enabled></hop>
+    <hop><from>Indicadores a columnas</from><to>aspectos_sociales_columnas.csv</to><enabled>Y</enabled></hop>
+  </order>
+  <step>
+    <name>Leer aspectos_sociales_completo.csv</name>
+    <type>CsvInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <filename>${Internal.Entry.Current.Directory}/processed_csv/aspectos_sociales_completo.csv</filename>
+    <filename_field/>
+    <rownum_field/>
+    <include_filename>N</include_filename>
+    <separator>&#9;</separator>
+    <enclosure/>
+    <header>Y</header>
+    <buffer_size>50000</buffer_size>
+    <schemaDefinition/>
+    <lazy_conversion>N</lazy_conversion>
+    <add_filename_result>N</add_filename_result>
+    <parallel>N</parallel>
+    <newline_possible>N</newline_possible>
+    <encoding>UTF-8</encoding>
+    <fields>
+      <field><name>Total Nacional</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Municipios</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Indicadores</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Periodo</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+      <field><name>Total</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>80</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Limpiar municipio y valor</name>
+    <type>ScriptValueMod</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <compatible>N</compatible>
+    <optimizationLevel>9</optimizationLevel>
+    <jsScripts>
+      <jsScript><jsScript_type>0</jsScript_type><jsScript_name>Script 1</jsScript_name><jsScript_script>// Municipio: las filas de ambito nacional vienen con Municipios vacio.
+var Municipio = (Municipios == null || Municipios == "") ? "Total Nacional" : Municipios;
+
+// Valor: formato INE (miles '.', decimal ',') -&gt; numero. '..' y '""' = sin dato.
+var valor = null;
+if (Total != null &amp;&amp; Total != "" &amp;&amp; Total != ".." &amp;&amp; Total != '""') {
+  valor = parseFloat(Total.replace(/\./g, "").replace(",", "."));
+  if (isNaN(valor)) valor = null;
+}</jsScript_script></jsScript>
+    </jsScripts>
+    <fields>
+      <field><name>Municipio</name><rename>Municipio</rename><type>String</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+      <field><name>valor</name><rename>valor</rename><type>Number</type><length>-1</length><precision>-1</precision><replace>N</replace></field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>280</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Ordenar por municipio y año</name>
+    <type>SortRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <directory>%%java.io.tmpdir%%</directory>
+    <prefix>out</prefix>
+    <sort_size>1000000</sort_size>
+    <free_memory/>
+    <compress>N</compress>
+    <compress_variable/>
+    <unique_rows>N</unique_rows>
+    <fields>
+      <field><name>Municipio</name><ascending>Y</ascending><case_sensitive>N</case_sensitive><collator_enabled>N</collator_enabled><collator_strength>0</collator_strength><presorted>N</presorted></field>
+      <field><name>Periodo</name><ascending>Y</ascending><case_sensitive>N</case_sensitive><collator_enabled>N</collator_enabled><collator_strength>0</collator_strength><presorted>N</presorted></field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>480</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Indicadores a columnas</name>
+    <type>Denormaliser</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <key_field>Indicadores</key_field>
+    <group>
+      <field><name>Municipio</name></field>
+      <field><name>Periodo</name></field>
+    </group>
+    <fields>
+      <field><field_name>valor</field_name><key_value>Número total de hogares (Número)</key_value><target_name>num_hogares</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Tamaño medio de los hogares (Número)</key_value><target_name>tamano_medio_hogar</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Proporción de hogares de una persona sobre el total de hogares (Porcentaje)</key_value><target_name>pct_hogares_unipersonales</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Número de viviendas convencionales según Catastro (Número)</key_value><target_name>num_viviendas_catastro</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Número de viviendas convencionales según Censo (Número)</key_value><target_name>num_viviendas_censo</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Proporción de viviendas vacías (Porcentaje)</key_value><target_name>pct_viviendas_vacias</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Precio medio de la vivienda (Euros)</key_value><target_name>precio_medio_vivienda</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Precio medio de la vivienda tipo piso (Euros)</key_value><target_name>precio_medio_piso</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Precio medio de la vivienda tipo unifamiliar (Euros)</key_value><target_name>precio_medio_unifamiliar</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Precio medio por metro cuadrado de la vivienda (Euros/m2)</key_value><target_name>precio_m2_vivienda</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Precio medio por metro cuadrado de la vivienda tipo piso (Euros/m2)</key_value><target_name>precio_m2_piso</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Precio medio por metro cuadrado de la vivienda tipo unifamiliar (Euros/m2)</key_value><target_name>precio_m2_unifamiliar</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Alquiler mensual medio (Euros)</key_value><target_name>alquiler_mensual_medio</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Mediana del alquiler mensual (Euros)</key_value><target_name>alquiler_mensual_mediana</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Primer cuartil del alquiler mensual (Euros)</key_value><target_name>alquiler_mensual_q1</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Tercer cuartil del alquiler mensual (Euros)</key_value><target_name>alquiler_mensual_q3</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Alquiler anual medio por metro cuadrado (Euros/m2)</key_value><target_name>alquiler_anual_m2_medio</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Mediana del alquiler anual por metro cuadrado (Euros/m2)</key_value><target_name>alquiler_anual_m2_mediana</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Primer cuartil del alquiler anual por metro cuadrado (Euros/m2)</key_value><target_name>alquiler_anual_m2_q1</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Tercer cuartil del alquiler anual por metro cuadrado (Euros/m2)</key_value><target_name>alquiler_anual_m2_q3</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Delitos contra la libertad sexual (Tasa por mil habitantes)</key_value><target_name>tasa_delitos_libertad_sexual</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Robos y hurtos (Tasa por mil habitantes)</key_value><target_name>tasa_robos_hurtos</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+      <field><field_name>valor</field_name><key_value>Total infracciones penales (Tasa por mil habitantes)</key_value><target_name>tasa_infracciones_penales</target_name><target_type>Number</target_type><target_format/><target_length>-1</target_length><target_precision>-1</target_precision><target_decimal_symbol/><target_grouping_symbol/><target_currency_symbol/><target_null_string/><target_aggregation_type>-</target_aggregation_type></field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>680</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>aspectos_sociales_columnas.csv</name>
+    <type>TextFileOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <enclosure_forced>N</enclosure_forced>
+    <enclosure_fix_disabled>N</enclosure_fix_disabled>
+    <header>Y</header>
+    <footer>N</footer>
+    <format>UNIX</format>
+    <compression>None</compression>
+    <encoding>UTF-8</encoding>
+    <endedLine/>
+    <fileNameInField>N</fileNameInField>
+    <fileNameField/>
+    <create_parent_folder>Y</create_parent_folder>
+    <file>
+      <name>${Internal.Entry.Current.Directory}/processed_csv/aspectos_sociales_columnas</name>
+      <servlet_output>N</servlet_output>
+      <do_not_open_new_file_init>N</do_not_open_new_file_init>
+      <extention>csv</extention>
+      <append>N</append>
+      <split>N</split>
+      <haspartno>N</haspartno>
+      <add_date>N</add_date>
+      <add_time>N</add_time>
+      <SpecifyFormat>N</SpecifyFormat>
+      <date_time_format/>
+      <add_to_result_filenames>Y</add_to_result_filenames>
+      <pad>N</pad>
+      <fast_dump>N</fast_dump>
+      <splitevery>0</splitevery>
+    </file>
+    <fields>
+      <field><name>Municipio</name><type>String</type><format></format><currency/><decimal></decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>Periodo</name><type>String</type><format></format><currency/><decimal></decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>num_hogares</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>tamano_medio_hogar</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>pct_hogares_unipersonales</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>num_viviendas_catastro</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>num_viviendas_censo</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>pct_viviendas_vacias</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>precio_medio_vivienda</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>precio_medio_piso</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>precio_medio_unifamiliar</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>precio_m2_vivienda</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>precio_m2_piso</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>precio_m2_unifamiliar</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>alquiler_mensual_medio</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>alquiler_mensual_mediana</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>alquiler_mensual_q1</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>alquiler_mensual_q3</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>alquiler_anual_m2_medio</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>alquiler_anual_m2_mediana</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>alquiler_anual_m2_q1</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>alquiler_anual_m2_q3</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>tasa_delitos_libertad_sexual</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>tasa_robos_hurtos</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+      <field><name>tasa_infracciones_penales</name><type>Number</type><format>0.##</format><currency/><decimal>.</decimal><group/><nullif/><trim_type>none</trim_type><length>-1</length><precision>-1</precision></field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input></input><output></output></remotesteps>
+    <GUI><xloc>880</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step_error_handling></step_error_handling>
+  <slave-step-copy-partition-distribution></slave-step-copy-partition-distribution>
+  <slave_transformation>N</slave_transformation>
+</transformation>
