@@ -62,6 +62,7 @@ CREATE TABLE fact_vivienda (
     indice_ipva                           DECIMAL(7,3),
     porcentaje_viviendas_turisticas       DECIMAL(6,3),
 
+    num_centros_sanitarios                INT,
     esfuerzo                              DECIMAL(6,3),
 
     CONSTRAINT pk_fact_vivienda PRIMARY KEY (cod_municipio, periodo),
