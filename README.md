@@ -8,3 +8,20 @@
 \-MIA: (en lugar de morderlo, frena el golpe y rodea su cuello con fuerza mientras los recuerdos de toda su vida juntos inundan su mente) Jhonny... ¡Te amo!
 
 \-JHONNY: (la estrecha contra su pecho llorando de alivio) Estás conmigo, Mia.
+<img width="459" height="362" alt="johnny" src="https://github.com/user-attachments/assets/81998745-9dc6-4247-8855-51214837b568" />
+
+
+# Transformación de datos 
+### fonsi 
+-  cod_ccaa
+-  ipv
+-  saldo_total
+### Younes
+-  IPVA
+-  Tasa de actividad económica
+-  Renta media anual
+### Bosco 
+-  cod_municipio
+-  tasa_infracciones_penales
+-  rentabilidad_bruta_alquiler
+
