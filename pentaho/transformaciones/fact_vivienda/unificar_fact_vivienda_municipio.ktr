@@ -435,6 +435,77 @@
   </info>
   <notepads>
   </notepads>
+  <connection>
+    <name>aiven-universidad</name>
+    <server>mysql-2c17f493-maritoouniversidad-b133.h.aivencloud.com</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>defaultdb</database>
+    <port>22550</port>
+    <username>avnadmin</username>
+    <password>Encrypted 41564e535f7a366ac8fbd5ab18ec90d5f82e9e7ee6a39bd7</password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute>
+        <code>EXTRA_OPTION_MYSQL.defaultFetchSize</code>
+        <attribute>500</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MYSQL.sslMode</code>
+        <attribute>REQUIRED</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MYSQL.useCursorFetch</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MYSQL.useSSL</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_UPPERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>IS_CLUSTERED</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>PORT_NUMBER</code>
+        <attribute>22550</attribute>
+      </attribute>
+      <attribute>
+        <code>PRESERVE_RESERVED_WORD_CASE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>QUOTE_ALL_FIELDS</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>STREAM_RESULTS</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_TIMESTAMP_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>USE_POOLING</code>
+        <attribute>N</attribute>
+      </attribute>
+    </attributes>
+  </connection>
   <order>
     <hop>
       <from>Leer aspectos_sociales.csv</from>
@@ -478,12 +549,32 @@
     </hop>
     <hop>
       <from>Añadir turismo</from>
+      <to>Añadir centros_sanitarios</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Añadir centros_sanitarios</from>
       <to>Ordenar por municipio y periodo</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
+      <from>Leer centros_sanitarios.csv</from>
+      <to>Añadir centros_sanitarios</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
       <from>Ordenar por municipio y periodo</from>
+      <to>esfuerzo</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>esfuerzo</from>
       <to>fact_vivienda_municipio.csv</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>esfuerzo</from>
+      <to>Salida Tabla</to>
       <enabled>Y</enabled>
     </hop>
   </order>
@@ -552,6 +643,52 @@
     </GUI>
   </step>
   <step>
+    <name>Añadir centros_sanitarios</name>
+    <type>StreamLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <from>Leer centros_sanitarios.csv</from>
+    <input_sorted>N</input_sorted>
+    <preserve_memory>Y</preserve_memory>
+    <sorted_list>N</sorted_list>
+    <integer_pair>N</integer_pair>
+    <lookup>
+      <key>
+        <name>cod_municipio</name>
+        <field>CodMun</field>
+      </key>
+      <key>
+        <name>Periodo</name>
+        <field>Periodo</field>
+      </key>
+      <value>
+        <name>num_centros_sanitarios</name>
+        <rename>num_centros_sanitarios</rename>
+        <default/>
+        <type>None</type>
+      </value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>1152</xloc>
+      <yloc>96</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
     <name>Añadir demografia</name>
     <type>StreamLookup</type>
     <description/>
@@ -578,19 +715,19 @@
       </key>
       <value>
         <name>Poblacion</name>
-        <rename>poblacion</rename>
+        <rename>Poblacion</rename>
         <default/>
-        <type>Integer</type>
+        <type>Number</type>
       </value>
       <value>
         <name>Personas_extranjeras</name>
-        <rename>personas_extranjeras</rename>
+        <rename>Personas_extranjeras</rename>
         <default/>
-        <type>Integer</type>
+        <type>Number</type>
       </value>
       <value>
         <name>Porcentaje_poblacion_extranjera</name>
-        <rename>pct_poblacion_extranjera</rename>
+        <rename>Porcentaje_poblacion_extranjera</rename>
         <default/>
         <type>Number</type>
       </value>
@@ -1136,6 +1273,80 @@
     </GUI>
   </step>
   <step>
+    <name>Leer centros_sanitarios.csv</name>
+    <type>CsvInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\centros_sanitarios.csv</filename>
+    <filename_field/>
+    <rownum_field/>
+    <include_filename>N</include_filename>
+    <separator>;</separator>
+    <enclosure>"</enclosure>
+    <header>Y</header>
+    <buffer_size>50000</buffer_size>
+    <lazy_conversion>Y</lazy_conversion>
+    <add_filename_result>N</add_filename_result>
+    <parallel>N</parallel>
+    <newline_possible>N</newline_possible>
+    <format>mixed</format>
+    <encoding/>
+    <fields>
+      <field>
+        <name>CodMun</name>
+        <type>Integer</type>
+        <format>#</format>
+        <currency>€</currency>
+        <decimal>,</decimal>
+        <group>.</group>
+        <length>15</length>
+        <precision>0</precision>
+        <trim_type>none</trim_type>
+      </field>
+      <field>
+        <name>Periodo</name>
+        <type>Integer</type>
+        <format>#</format>
+        <currency>€</currency>
+        <decimal>,</decimal>
+        <group>.</group>
+        <length>15</length>
+        <precision>0</precision>
+        <trim_type>none</trim_type>
+      </field>
+      <field>
+        <name>num_centros_sanitarios</name>
+        <type>Integer</type>
+        <format>#</format>
+        <currency>€</currency>
+        <decimal>,</decimal>
+        <group>.</group>
+        <length>15</length>
+        <precision>0</precision>
+        <trim_type>none</trim_type>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>80</xloc>
+      <yloc>768</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
     <name>Leer demografia.csv</name>
     <type>CsvInput</type>
     <description>Separador de miles ','</description>
@@ -1186,10 +1397,10 @@
       <field>
         <name>Poblacion</name>
         <type>Number</type>
-        <format>#,##</format>
+        <format>#.##</format>
         <currency>€</currency>
         <decimal>.</decimal>
-        <group>,</group>
+        <group/>
         <length>7</length>
         <precision>3</precision>
         <trim_type>none</trim_type>
@@ -1197,10 +1408,10 @@
       <field>
         <name>Personas_extranjeras</name>
         <type>Number</type>
-        <format>#,##</format>
+        <format>#.##</format>
         <currency>€</currency>
         <decimal>.</decimal>
-        <group>,</group>
+        <group/>
         <length>6</length>
         <precision>3</precision>
         <trim_type>none</trim_type>
@@ -1424,7 +1635,270 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1168</xloc>
+      <xloc>1360</xloc>
+      <yloc>96</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Salida Tabla</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <connection>aiven-universidad</connection>
+    <schema>defaultdb</schema>
+    <table>fact_vivienda</table>
+    <commit>1000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled>
+    <partitioning_field/>
+    <partitioning_daily>N</partitioning_daily>
+    <partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field>
+    <tablename_field/>
+    <tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys>
+    <return_field/>
+    <fields>
+      <field>
+        <column_name>cod_municipio</column_name>
+        <stream_name>cod_municipio</stream_name>
+      </field>
+      <field>
+        <column_name>periodo</column_name>
+        <stream_name>Periodo</stream_name>
+      </field>
+      <field>
+        <column_name>pct_viviendas_vacias</column_name>
+        <stream_name>pct_viviendas_vacias</stream_name>
+      </field>
+      <field>
+        <column_name>precio_medio_vivienda</column_name>
+        <stream_name>precio_medio_vivienda</stream_name>
+      </field>
+      <field>
+        <column_name>precio_m2_vivienda</column_name>
+        <stream_name>precio_m2_vivienda</stream_name>
+      </field>
+      <field>
+        <column_name>precio_m2_piso</column_name>
+        <stream_name>precio_m2_piso</stream_name>
+      </field>
+      <field>
+        <column_name>precio_m2_unifamiliar</column_name>
+        <stream_name>precio_m2_unifamiliar</stream_name>
+      </field>
+      <field>
+        <column_name>alquiler_anual_m2_medio</column_name>
+        <stream_name>alquiler_anual_m2_medio</stream_name>
+      </field>
+      <field>
+        <column_name>tasa_infracciones_penales</column_name>
+        <stream_name>tasa_infracciones_penales</stream_name>
+      </field>
+      <field>
+        <column_name>rentabilidad_bruta_alquiler</column_name>
+        <stream_name>rentabilidad_bruta_alquiler</stream_name>
+      </field>
+      <field>
+        <column_name>ratio_precio_alquiler</column_name>
+        <stream_name>ratio_precio_alquiler</stream_name>
+      </field>
+      <field>
+        <column_name>tasa_desempleo</column_name>
+        <stream_name>tasa_desempleo</stream_name>
+      </field>
+      <field>
+        <column_name>tasa_actividad_economica</column_name>
+        <stream_name>tasa_actividad_economica</stream_name>
+      </field>
+      <field>
+        <column_name>renta_media_anual_hogar</column_name>
+        <stream_name>renta_media_anual_hogar</stream_name>
+      </field>
+      <field>
+        <column_name>tasa_empleo</column_name>
+        <stream_name>tasa_empleo</stream_name>
+      </field>
+      <field>
+        <column_name>poblacion</column_name>
+        <stream_name>Poblacion</stream_name>
+      </field>
+      <field>
+        <column_name>indice_ipva</column_name>
+        <stream_name>indice_ipva</stream_name>
+      </field>
+      <field>
+        <column_name>num_centros_sanitarios</column_name>
+        <stream_name>num_centros_sanitarios</stream_name>
+      </field>
+      <field>
+        <column_name>esfuerzo</column_name>
+        <stream_name>esfuerzo</stream_name>
+      </field>
+      <field>
+        <column_name>num_total_hogares</column_name>
+        <stream_name>num_hogares</stream_name>
+      </field>
+      <field>
+        <column_name>porcentaje_hogares_unipersonales</column_name>
+        <stream_name>pct_hogares_unipersonales</stream_name>
+      </field>
+      <field>
+        <column_name>precio_medio_vivienda_piso</column_name>
+        <stream_name>precio_medio_piso</stream_name>
+      </field>
+      <field>
+        <column_name>precio_medio_vivienda_unifamiliar</column_name>
+        <stream_name>precio_medio_unifamiliar</stream_name>
+      </field>
+      <field>
+        <column_name>alquiler_medio_mensual</column_name>
+        <stream_name>alquiler_mensual_medio</stream_name>
+      </field>
+      <field>
+        <column_name>mediana_alquiler_mensual</column_name>
+        <stream_name>alquiler_mensual_mediana</stream_name>
+      </field>
+      <field>
+        <column_name>primer_cuartil_alquiler_mensual</column_name>
+        <stream_name>alquiler_mensual_q1</stream_name>
+      </field>
+      <field>
+        <column_name>tercer_cuartil_alquiler_mensual</column_name>
+        <stream_name>alquiler_mensual_q3</stream_name>
+      </field>
+      <field>
+        <column_name>mediana_alquiler_anual_m2</column_name>
+        <stream_name>alquiler_anual_m2_mediana</stream_name>
+      </field>
+      <field>
+        <column_name>primer_cuartil_alquiler_anual_m2</column_name>
+        <stream_name>alquiler_anual_m2_q1</stream_name>
+      </field>
+      <field>
+        <column_name>tercer_cuartil_alquiler_anual_m2</column_name>
+        <stream_name>alquiler_anual_m2_q3</stream_name>
+      </field>
+      <field>
+        <column_name>dispersion_alquiler_mensual</column_name>
+        <stream_name>dispersion_mensual</stream_name>
+      </field>
+      <field>
+        <column_name>dispersion_relativa_alquiler_mensual</column_name>
+        <stream_name>dispersion_mensual_relativa</stream_name>
+      </field>
+      <field>
+        <column_name>dispersion_alquiler_anual_m2</column_name>
+        <stream_name>dispersion_anual_m2</stream_name>
+      </field>
+      <field>
+        <column_name>dispersion_relativa_alquiler_anual_m2</column_name>
+        <stream_name>dispersion_anual_m2_relativa</stream_name>
+      </field>
+      <field>
+        <column_name>poblacion_extranjera</column_name>
+        <stream_name>Personas_extranjeras</stream_name>
+      </field>
+      <field>
+        <column_name>pct_poblacion_extranjera</column_name>
+        <stream_name>Porcentaje_poblacion_extranjera</stream_name>
+      </field>
+      <field>
+        <column_name>porcentaje_viviendas_turisticas</column_name>
+        <stream_name>pct_vivienda_turistica</stream_name>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>1632</xloc>
+      <yloc>400</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>esfuerzo</name>
+    <type>Calculator</type>
+    <description/>
+    <distribute>N</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <failIfNoFile>Y</failIfNoFile>
+    <calculation>
+      <field_name>cte</field_name>
+      <calc_type>CONSTANT</calc_type>
+      <field_a>12</field_a>
+      <field_b/>
+      <field_c/>
+      <value_type>Integer</value_type>
+      <value_length>-1</value_length>
+      <value_precision>-1</value_precision>
+      <remove>Y</remove>
+      <conversion_mask/>
+      <decimal_symbol/>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>alquiler_mensual_anual</field_name>
+      <calc_type>MULTIPLY</calc_type>
+      <field_a>alquiler_mensual_medio</field_a>
+      <field_b>cte</field_b>
+      <field_c/>
+      <value_type>Number</value_type>
+      <value_length>-1</value_length>
+      <value_precision>-1</value_precision>
+      <remove>Y</remove>
+      <conversion_mask/>
+      <decimal_symbol/>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>esfuerzo</field_name>
+      <calc_type>DIVIDE</calc_type>
+      <field_a>renta_media_anual_hogar</field_a>
+      <field_b>alquiler_mensual_anual</field_b>
+      <field_c/>
+      <value_type>None</value_type>
+      <value_length>2</value_length>
+      <value_precision>3</value_precision>
+      <remove>N</remove>
+      <conversion_mask>#.###</conversion_mask>
+      <decimal_symbol>.</decimal_symbol>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>1504</xloc>
       <yloc>96</yloc>
       <draw>Y</draw>
     </GUI>
@@ -1832,31 +2306,31 @@
         <precision>2</precision>
       </field>
       <field>
-        <name>poblacion</name>
+        <name>Poblacion</name>
         <type>Number</type>
-        <format>#.#</format>
+        <format>#.##</format>
         <currency>€</currency>
-        <decimal>,</decimal>
-        <group>.</group>
+        <decimal>.</decimal>
+        <group/>
         <nullif/>
         <trim_type>none</trim_type>
         <length>7</length>
         <precision>3</precision>
       </field>
       <field>
-        <name>personas_extranjeras</name>
+        <name>Personas_extranjeras</name>
         <type>Number</type>
-        <format>#.#</format>
+        <format>#.##</format>
         <currency>€</currency>
-        <decimal>,</decimal>
-        <group>.</group>
+        <decimal>.</decimal>
+        <group/>
         <nullif/>
         <trim_type>none</trim_type>
         <length>6</length>
         <precision>3</precision>
       </field>
       <field>
-        <name>pct_poblacion_extranjera</name>
+        <name>Porcentaje_poblacion_extranjera</name>
         <type>Number</type>
         <format>#.#</format>
         <currency>€</currency>
@@ -1891,6 +2365,30 @@
         <length>15</length>
         <precision>0</precision>
       </field>
+      <field>
+        <name>num_centros_sanitarios</name>
+        <type>Integer</type>
+        <format>#</format>
+        <currency>€</currency>
+        <decimal>,</decimal>
+        <group>.</group>
+        <nullif/>
+        <trim_type>none</trim_type>
+        <length>15</length>
+        <precision>0</precision>
+      </field>
+      <field>
+        <name>esfuerzo</name>
+        <type>Number</type>
+        <format>#.###</format>
+        <currency/>
+        <decimal>.</decimal>
+        <group/>
+        <nullif/>
+        <trim_type>none</trim_type>
+        <length>2</length>
+        <precision>3</precision>
+      </field>
     </fields>
     <attributes/>
     <cluster_schema/>
@@ -1901,7 +2399,7 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1376</xloc>
+      <xloc>1632</xloc>
       <yloc>96</yloc>
       <draw>Y</draw>
     </GUI>

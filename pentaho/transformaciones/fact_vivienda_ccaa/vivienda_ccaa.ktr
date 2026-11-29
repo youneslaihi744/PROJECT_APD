@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <transformation>
   <info>
-    <name>clase</name>
+    <name>unificar_fact_vivienda_ccaa</name>
     <description/>
     <extended_description/>
     <trans_version/>
     <trans_type>Normal</trans_type>
+    <trans_status>0</trans_status>
     <directory>/</directory>
     <parameters>
     </parameters>
@@ -430,11 +431,82 @@
     <created_date>2026/11/27 08:33:26.379</created_date>
     <modified_user>-</modified_user>
     <modified_date>2026/11/27 08:33:26.379</modified_date>
-    <key_for_session_key>H4sIAAAAAAAAAAMAAAAAAAAAAAA=</key_for_session_key>
+    <key_for_session_key>H4sIAAAAAAAA/wMAAAAAAAAAAAA=</key_for_session_key>
     <is_key_private>N</is_key_private>
   </info>
   <notepads>
   </notepads>
+  <connection>
+    <name>aiven-universidad</name>
+    <server>mysql-2c17f493-maritoouniversidad-b133.h.aivencloud.com</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>defaultdb</database>
+    <port>22550</port>
+    <username>avnadmin</username>
+    <password>Encrypted 41564e535f7a366ac8fbd5ab18ec90d5f82e9e7ee6a39bd7</password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute>
+        <code>EXTRA_OPTION_MYSQL.defaultFetchSize</code>
+        <attribute>500</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MYSQL.sslMode</code>
+        <attribute>REQUIRED</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MYSQL.useCursorFetch</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>EXTRA_OPTION_MYSQL.useSSL</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_UPPERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>IS_CLUSTERED</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>PORT_NUMBER</code>
+        <attribute>22550</attribute>
+      </attribute>
+      <attribute>
+        <code>PRESERVE_RESERVED_WORD_CASE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>QUOTE_ALL_FIELDS</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>STREAM_RESULTS</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_TIMESTAMP_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>USE_POOLING</code>
+        <attribute>N</attribute>
+      </attribute>
+    </attributes>
+  </connection>
   <order>
     <hop>
       <from>Ordenar filas</from>
@@ -509,6 +581,11 @@
     <hop>
       <from>Valor JavaScript modificado</from>
       <to>csv final</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Valor JavaScript modificado</from>
+      <to>Salida Tabla</to>
       <enabled>Y</enabled>
     </hop>
   </order>
@@ -750,6 +827,78 @@
     </GUI>
   </step>
   <step>
+    <name>Salida Tabla</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <connection>aiven-universidad</connection>
+    <schema>defaultdb</schema>
+    <table>fact_vivienda_ccaa</table>
+    <commit>1000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled>
+    <partitioning_field/>
+    <partitioning_daily>N</partitioning_daily>
+    <partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field>
+    <tablename_field/>
+    <tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys>
+    <return_field/>
+    <fields>
+      <field>
+        <column_name>cod_ccaa</column_name>
+        <stream_name>cod_ccaa</stream_name>
+      </field>
+      <field>
+        <column_name>Periodo</column_name>
+        <stream_name>periodo</stream_name>
+      </field>
+      <field>
+        <column_name>Indice_IPV</column_name>
+        <stream_name>indice_ipv</stream_name>
+      </field>
+      <field>
+        <column_name>Salario_medio</column_name>
+        <stream_name>Salario_medio</stream_name>
+      </field>
+      <field>
+        <column_name>viviendas_terminadas</column_name>
+        <stream_name>viviendas_terminadas</stream_name>
+      </field>
+      <field>
+        <column_name>Saldo_total</column_name>
+        <stream_name>saldo_total</stream_name>
+      </field>
+      <field>
+        <column_name>ratio_viviendas_saldo</column_name>
+        <stream_name>ratio_viviendas_saldo</stream_name>
+      </field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>1024</xloc>
+      <yloc>400</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
     <name>Selecciona/Renombra valores</name>
     <type>SelectValues</type>
     <description/>
@@ -763,6 +912,7 @@
     <fields>
       <field>
         <name>Codigo_INE</name>
+        <rename>cod_ccaa</rename>
       </field>
       <field>
         <name>Periodo</name>
@@ -799,7 +949,7 @@
     <name>Valor JavaScript modificado</name>
     <type>ScriptValueMod</type>
     <description/>
-    <distribute>Y</distribute>
+    <distribute>N</distribute>
     <custom_distribution/>
     <copies>1</copies>
     <partitioning>
@@ -814,7 +964,7 @@
         <jsScript_name>Script 1</jsScript_name>
         <jsScript_script>//Script here
 if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo_total != 0) {
-    ratio_viviendas_saldo = Number((viviendas_terminadas / Saldo_total).toFixed(3));
+    var ratio_viviendas_saldo = Number((viviendas_terminadas / Saldo_total).toFixed(3));
 }
 </jsScript_script>
       </jsScript>
@@ -868,7 +1018,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo
     <fileNameField/>
     <create_parent_folder>Y</create_parent_folder>
     <file>
-      <name>/home/ubuntu/Escritorio/subjects/APD/proyecto/csv transformados/vivienda_caa</name>
+      <name>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\fact_vivienda_caa</name>
       <servlet_output>N</servlet_output>
       <do_not_open_new_file_init>N</do_not_open_new_file_init>
       <extention>csv</extention>
@@ -885,6 +1035,90 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo
       <splitevery/>
     </file>
     <fields>
+      <field>
+        <name>cod_ccaa</name>
+        <type>Integer</type>
+        <format>#</format>
+        <currency>€</currency>
+        <decimal>,</decimal>
+        <group>.</group>
+        <nullif/>
+        <trim_type>none</trim_type>
+        <length>15</length>
+        <precision>0</precision>
+      </field>
+      <field>
+        <name>Periodo</name>
+        <type>Integer</type>
+        <format>#</format>
+        <currency>€</currency>
+        <decimal>,</decimal>
+        <group>.</group>
+        <nullif/>
+        <trim_type>none</trim_type>
+        <length>15</length>
+        <precision>0</precision>
+      </field>
+      <field>
+        <name>Indice_IPV</name>
+        <type>Number</type>
+        <format>#.##</format>
+        <currency>€</currency>
+        <decimal>,</decimal>
+        <group>.</group>
+        <nullif/>
+        <trim_type>none</trim_type>
+        <length>6</length>
+        <precision>3</precision>
+      </field>
+      <field>
+        <name>Salario_medio</name>
+        <type>Number</type>
+        <format>#.##</format>
+        <currency>EUR</currency>
+        <decimal>,</decimal>
+        <group/>
+        <nullif/>
+        <trim_type>none</trim_type>
+        <length>-1</length>
+        <precision>-1</precision>
+      </field>
+      <field>
+        <name>viviendas_terminadas</name>
+        <type>Integer</type>
+        <format/>
+        <currency>EUR</currency>
+        <decimal/>
+        <group/>
+        <nullif/>
+        <trim_type>none</trim_type>
+        <length>-1</length>
+        <precision>0</precision>
+      </field>
+      <field>
+        <name>Saldo_total</name>
+        <type>Integer</type>
+        <format/>
+        <currency>EUR</currency>
+        <decimal>,</decimal>
+        <group>.</group>
+        <nullif/>
+        <trim_type>none</trim_type>
+        <length>-1</length>
+        <precision>0</precision>
+      </field>
+      <field>
+        <name>ratio_viviendas_saldo</name>
+        <type>Number</type>
+        <format/>
+        <currency/>
+        <decimal>,</decimal>
+        <group>.</group>
+        <nullif/>
+        <trim_type>none</trim_type>
+        <length>-1</length>
+        <precision>-1</precision>
+      </field>
     </fields>
     <attributes/>
     <cluster_schema/>
@@ -911,7 +1145,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>/home/ubuntu/Escritorio/subjects/APD/proyecto/csv transformados/ipv.csv</filename>
+    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\ipv.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1102,7 +1336,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo
     </remotesteps>
     <GUI>
       <xloc>208</xloc>
-      <yloc>256</yloc>
+      <yloc>240</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
@@ -1117,7 +1351,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>/home/ubuntu/Escritorio/subjects/APD/proyecto/csv transformados/salario_medio.csv</filename>
+    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\salario_medio.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1191,7 +1425,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>/home/ubuntu/Escritorio/subjects/APD/proyecto/csv transformados\saldo.csv</filename>
+    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\emigracion_ccaa.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1304,7 +1538,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>/home/ubuntu/Escritorio/subjects/APD/proyecto/csv transformados\viviendas_terminadas.csv</filename>
+    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\viviendas_terminadas.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>

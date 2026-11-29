@@ -8,10 +8,10 @@ CREATE TABLE fact_vivienda_ccaa (
     cod_ccaa SMALLINT NOT NULL,
     periodo SMALLINT   NOT NULL,
     indice_ipv DECIMAL(6,3),
-    Salario_medio DECIMAL(6,3) ,
+    Salario_medio DECIMAL(9,3) ,
     viviendas_terminadas INT , 
     saldo_total INT , 
-    ratio_viviendas_saldo DECIMAL(6,3) ,
+    ratio_viviendas_saldo DECIMAL(5,3) ,
 
   
     CONSTRAINT pk_region PRIMARY KEY (cod_ccaa, periodo),
