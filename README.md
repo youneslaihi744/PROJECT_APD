@@ -19,3 +19,4 @@
 5.  - [ ] 7026 interpolar precio medio metro cuadrado y precio medio unifamiliar
 6. - [ ] Borrar estos municipios : 22125 4102 8102 18021 8172 38028 41059 28113 28013 28014 , nulos  tasa_empleo, actividad_economica, desempleo y infracciones penales
 7. - [ ] Investigar nulos de la fila 6 para la memoria 
+8. -  [ ] Sacar diseño lógico. 
