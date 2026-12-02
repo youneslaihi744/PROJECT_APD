@@ -1,0 +1,30 @@
+PREFIX schema: <https://schema.org/>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX ex: <https://example.org/>
+PREFIX weso-s: <http://weso.es/shapes/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+
+weso-s:Place
+{
+   schema:sameAs  IRI  ;                                       # 100.0 %
+   schema:name  xsd:string  ;                                  # 100.0 %
+   schema:hasMap  IRI  ;                                       # 100.0 %
+   schema:containedInPlace  IRI  ;                             # 100.0 %
+   rdf:type  [schema:Place]                                    # 100.0 %
+}  
+
+
+weso-s:Observation
+{
+   schema:variableMeasured  IRI  ;                             # 100.0 %
+   schema:observationPeriod  xsd:string  ;                     # 100.0 %
+   schema:observationDate  xsd:gYear  ;                        # 100.0 %
+   schema:observationAbout  @weso-s:Place  ;                   # 100.0 %
+   schema:name  xsd:string  ;                                  # 100.0 %
+   schema:description  xsd:string  ;                           # 100.0 %
+   rdf:type  [schema:Observation]                              # 100.0 %
+}  
+
+
