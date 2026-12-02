@@ -10,4 +10,7 @@
 \-JHONNY: (la estrecha contra su pecho llorando de alivio) Estás conmigo, Mia.
 <img width="459" height="362" alt="johnny" src="https://github.com/user-attachments/assets/81998745-9dc6-4247-8855-51214837b568" />
 
-ToDo.md
+#Nulos
+1. - [X] Usar años a partir de 2017 hasta 2024, menor cantidad de nulos.
+2. - [X] Los municipios que no son del régimen común , tienen la mayor cantidad de nulos.
+3. - [X] no esta el indice IPVA ni los cuartiles del país vasco
