@@ -15,3 +15,4 @@
 1. - [ ] Usar años a partir de 2017 hasta 2024, menor cantidad de nulos.
 2. - [ ] Los municipios que no son del régimen común, tienen la mayor cantidad de nulos.
 3. - [ ] No está el índice IPVA ni los cuartiles del País Vasco.
+4. - [ ]  No usar columnas censo para el análisis. 
