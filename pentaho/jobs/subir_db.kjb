@@ -316,7 +316,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\transformaciones\cargar_fecha.ktr</filename>
+      <filename>${Internal.Job.Filename.Directory}/../transformaciones/cargar_dimensiones/cargar_fecha.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -355,7 +355,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\transformaciones\cargar_dim_ccaa.ktr</filename>
+      <filename>${Internal.Job.Filename.Directory}/../transformaciones/cargar_dimensiones/cargar_dim_ccaa.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -394,7 +394,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\transformaciones\cargar_dim_provincia.ktr</filename>
+      <filename>${Internal.Job.Filename.Directory}/../transformaciones/cargar_dimensiones/cargar_dim_provincia.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -433,7 +433,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\transformaciones\cargar_dim_municipio.ktr</filename>
+      <filename>${Internal.Job.Filename.Directory}/../transformaciones/cargar_dimensiones/cargar_dim_municipio.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -472,7 +472,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\transformaciones\unificar_fact_vivienda_municipio.ktr</filename>
+      <filename>${Internal.Job.Filename.Directory}/../transformaciones/fact_vivienda/unificar_fact_vivienda_municipio.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -511,7 +511,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\transformaciones\vivienda_ccaa.ktr</filename>
+      <filename>${Internal.Job.Filename.Directory}/../transformaciones/fact_vivienda_ccaa/vivienda_ccaa.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
