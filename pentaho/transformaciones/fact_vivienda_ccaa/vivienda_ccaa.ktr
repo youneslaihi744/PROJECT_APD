@@ -478,6 +478,10 @@
         <attribute>N</attribute>
       </attribute>
       <attribute>
+        <code>MSSQL_DOUBLE_DECIMAL_SEPARATOR</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
         <code>PORT_NUMBER</code>
         <attribute>22550</attribute>
       </attribute>
@@ -964,7 +968,7 @@
         <jsScript_name>Script 1</jsScript_name>
         <jsScript_script>//Script here
 if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo_total != 0) {
-    var ratio_viviendas_saldo = Number((viviendas_terminadas / Saldo_total).toFixed(3));
+    var ratio_viviendas_saldo = Number((Saldo_total / viviendas_terminadas ).toFixed(3));
 }
 </jsScript_script>
       </jsScript>
