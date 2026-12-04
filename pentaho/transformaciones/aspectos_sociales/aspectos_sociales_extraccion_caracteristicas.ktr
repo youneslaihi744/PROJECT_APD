@@ -582,7 +582,7 @@
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>${Internal.Entry.Current.Directory}/../processed_csv/temporal/aspectos_sociales_columnas.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/temporal/aspectos_sociales_columnas.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -912,7 +912,7 @@
     <fileNameField/>
     <create_parent_folder>Y</create_parent_folder>
     <file>
-      <name>${Internal.Entry.Current.Directory}/../processed_csv/aspectos_sociales</name>
+      <name>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/aspectos_sociales</name>
       <servlet_output>N</servlet_output>
       <do_not_open_new_file_init>N</do_not_open_new_file_init>
       <extention>csv</extention>
@@ -1563,7 +1563,7 @@
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\tablas_referencia\equivalencias_manuales.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/tablas-referencia/equivalencias_manuales.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1844,7 +1844,7 @@
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\tablas_referencia\referencia_territorial.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/tablas-referencia/referencia_territorial.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>

@@ -1573,7 +1573,7 @@ Codigo_INE = codigo;
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>//home/ubuntu/Escritorio/subjects/APD/proyecto/tablas referencia/referencia_ccaa.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/tablas-referencia/referencia_ccaa.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1636,7 +1636,7 @@ Codigo_INE = codigo;
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>/home/ubuntu/Escritorio/subjects/APD/proyecto/tablas referencia/referencia_municipios.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/tablas-referencia/referencia_municipios.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1713,7 +1713,7 @@ Codigo_INE = codigo;
     <fileNameField/>
     <create_parent_folder>Y</create_parent_folder>
     <file>
-      <name>/home/ubuntu/Escritorio/subjects/APD/proyecto/csv transformados/aspectos_economicos</name>
+      <name>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/aspectos_economicos</name>
       <servlet_output>N</servlet_output>
       <do_not_open_new_file_init>N</do_not_open_new_file_init>
       <extention>csv</extention>
@@ -1842,7 +1842,7 @@ Codigo_INE = codigo;
     <fileNameField/>
     <create_parent_folder>Y</create_parent_folder>
     <file>
-      <name>/home/ubuntu/Escritorio/subjects/APD/proyecto/csv transformados/salario_medio</name>
+      <name>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/salario_medio</name>
       <servlet_output>N</servlet_output>
       <do_not_open_new_file_init>N</do_not_open_new_file_init>
       <extention>csv</extention>
@@ -1935,7 +1935,7 @@ Codigo_INE = codigo;
     <fileNameField/>
     <create_parent_folder>Y</create_parent_folder>
     <file>
-      <name>/home/ubuntu/Escritorio/subjects/APD/proyecto/csv transformados/ipva</name>
+      <name>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/ipva</name>
       <servlet_output>N</servlet_output>
       <do_not_open_new_file_init>N</do_not_open_new_file_init>
       <extention>csv</extention>
@@ -2028,7 +2028,7 @@ Codigo_INE = codigo;
     <fileNameField/>
     <create_parent_folder>Y</create_parent_folder>
     <file>
-      <name>/home/ubuntu/Escritorio/subjects/APD/proyecto/csv transformados/ipv</name>
+      <name>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/ipv</name>
       <servlet_output>N</servlet_output>
       <do_not_open_new_file_init>N</do_not_open_new_file_init>
       <extention>csv</extention>
@@ -2492,7 +2492,7 @@ Codigo_INE = codigo;
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>/home/ubuntu/Escritorio/subjects/APD/proyecto/aspectos_economicos.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/aspectos_economicos.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -2588,7 +2588,7 @@ Codigo_INE = codigo;
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>/home/ubuntu/Escritorio/subjects/APD/proyecto/ipv.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/IPV.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -2684,7 +2684,7 @@ Codigo_INE = codigo;
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>/home/ubuntu/Escritorio/subjects/APD/proyecto/ipva.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/IPVA.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -2769,7 +2769,7 @@ Codigo_INE = codigo;
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>/home/ubuntu/Escritorio/subjects/APD/proyecto/salario_medio_anual.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/salario_sexo_edad.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>

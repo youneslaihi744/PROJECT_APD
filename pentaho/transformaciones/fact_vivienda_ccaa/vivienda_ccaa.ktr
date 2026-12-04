@@ -1018,7 +1018,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
     <fileNameField/>
     <create_parent_folder>Y</create_parent_folder>
     <file>
-      <name>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\fact_vivienda_caa</name>
+      <name>${Internal.Transformation.Filename.Directory}/../../../src_csv/tablas-final/fact_vivienda_caa</name>
       <servlet_output>N</servlet_output>
       <do_not_open_new_file_init>N</do_not_open_new_file_init>
       <extention>csv</extention>
@@ -1145,7 +1145,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\ipv.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/ipv.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1351,7 +1351,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\salario_medio.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/salario_medio.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1425,7 +1425,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\emigracion_ccaa.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/emigracion_ccaa.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1538,7 +1538,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\viviendas_terminadas.csv</filename>
+    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/viviendas_terminadas.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
