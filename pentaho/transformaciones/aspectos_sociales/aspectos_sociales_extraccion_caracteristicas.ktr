@@ -582,7 +582,7 @@
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\temporal\aspectos_sociales_columnas.csv</filename>
+    <filename>${Internal.Entry.Current.Directory}/../processed_csv/temporal/aspectos_sociales_columnas.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -720,7 +720,7 @@
       </field>
       <field>
         <name>precio_m2_vivienda</name>
-        <type>Integer</type>
+        <type>Number</type>
         <format>#</format>
         <currency>€</currency>
         <decimal>,</decimal>
@@ -912,7 +912,7 @@
     <fileNameField/>
     <create_parent_folder>Y</create_parent_folder>
     <file>
-      <name>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\temporal\aspectos_sociales</name>
+      <name>${Internal.Entry.Current.Directory}/../processed_csv/aspectos_sociales</name>
       <servlet_output>N</servlet_output>
       <do_not_open_new_file_init>N</do_not_open_new_file_init>
       <extention>csv</extention>
@@ -1270,107 +1270,81 @@
     <fields>
       <field>
         <name>cod_municipio</name>
-        <rename/>
       </field>
       <field>
         <name>Periodo</name>
-        <rename/>
       </field>
       <field>
         <name>num_hogares</name>
-        <rename/>
       </field>
       <field>
         <name>pct_hogares_unipersonales</name>
-        <rename/>
       </field>
       <field>
         <name>pct_viviendas_vacias</name>
-        <rename/>
       </field>
       <field>
         <name>precio_medio_vivienda</name>
-        <rename/>
       </field>
       <field>
         <name>precio_medio_piso</name>
-        <rename/>
       </field>
       <field>
         <name>precio_medio_unifamiliar</name>
-        <rename/>
       </field>
       <field>
         <name>precio_m2_vivienda</name>
-        <rename/>
       </field>
       <field>
         <name>precio_m2_piso</name>
-        <rename/>
       </field>
       <field>
         <name>precio_m2_unifamiliar</name>
-        <rename/>
       </field>
       <field>
         <name>alquiler_mensual_medio</name>
-        <rename/>
       </field>
       <field>
         <name>alquiler_mensual_mediana</name>
-        <rename/>
       </field>
       <field>
         <name>alquiler_mensual_q1</name>
-        <rename/>
       </field>
       <field>
         <name>alquiler_mensual_q3</name>
-        <rename/>
       </field>
       <field>
         <name>alquiler_anual_m2_medio</name>
-        <rename/>
       </field>
       <field>
         <name>alquiler_anual_m2_mediana</name>
-        <rename/>
       </field>
       <field>
         <name>alquiler_anual_m2_q1</name>
-        <rename/>
       </field>
       <field>
         <name>alquiler_anual_m2_q3</name>
-        <rename/>
       </field>
       <field>
         <name>tasa_infracciones_penales</name>
-        <rename/>
       </field>
       <field>
         <name>rentabilidad_bruta_alquiler</name>
-        <rename/>
       </field>
       <field>
         <name>ratio_precio_alquiler</name>
-        <rename/>
       </field>
       <field>
         <name>dispersion_mensual</name>
-        <rename/>
       </field>
       <field>
         <name>dispersion_mensual_relativa</name>
-        <rename/>
       </field>
       <field>
         <name>dispersion_anual_m2</name>
-        <rename/>
       </field>
       <field>
         <name>dispersion_anual_m2_relativa</name>
-        <rename/>
       </field>
       <select_unspecified>N</select_unspecified>
     </fields>

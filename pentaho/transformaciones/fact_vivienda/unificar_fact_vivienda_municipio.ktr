@@ -569,11 +569,21 @@
     </hop>
     <hop>
       <from>esfuerzo</from>
+      <to>Filtrar periodo y municipios</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Filtrar periodo y municipios</from>
+      <to>dummy</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>dummy</from>
       <to>fact_vivienda_municipio.csv</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>esfuerzo</from>
+      <from>dummy</from>
       <to>Salida Tabla</to>
       <enabled>Y</enabled>
     </hop>
@@ -834,6 +844,87 @@
     </remotesteps>
     <GUI>
       <xloc>960</xloc>
+      <yloc>96</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Filtrar periodo y municipios</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <send_true_to>dummy</send_true_to>
+    <send_false_to/>
+    <compare>
+      <condition>
+        <negated>N</negated>
+        <conditions>
+          <condition>
+            <negated>N</negated>
+            <leftvalue>Periodo</leftvalue>
+            <function>&gt;</function>
+            <rightvalue/>
+            <value>
+              <name>constant</name>
+              <type>Integer</type>
+              <text>2016</text>
+              <length>-1</length>
+              <precision>0</precision>
+              <isnull>N</isnull>
+              <mask>####0;-####0</mask>
+            </value>
+          </condition>
+          <condition>
+            <negated>N</negated>
+            <operator>AND</operator>
+            <leftvalue>Periodo</leftvalue>
+            <function>&lt;</function>
+            <rightvalue/>
+            <value>
+              <name>constant</name>
+              <type>Integer</type>
+              <text>2025</text>
+              <length>-1</length>
+              <precision>0</precision>
+              <isnull>N</isnull>
+              <mask>####0;-####0</mask>
+            </value>
+          </condition>
+          <condition>
+            <negated>Y</negated>
+            <operator>AND</operator>
+            <leftvalue>cod_municipio</leftvalue>
+            <function>IN LIST</function>
+            <rightvalue/>
+            <value>
+              <name>constant</name>
+              <type>String</type>
+              <text>22125;4102;8102;18021;8172;38028;41059;28113;28013;28014</text>
+              <length>-1</length>
+              <precision>-1</precision>
+              <isnull>N</isnull>
+              <mask>####0;-####0</mask>
+            </value>
+          </condition>
+        </conditions>
+      </condition>
+    </compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>1648</xloc>
       <yloc>96</yloc>
       <draw>Y</draw>
     </GUI>
@@ -1204,11 +1295,11 @@
       </field>
       <field>
         <name>ratio_precio_alquiler</name>
-        <type>Integer</type>
-        <format>#</format>
+        <type>Number</type>
+        <format>#.##</format>
         <currency>€</currency>
-        <decimal>,</decimal>
-        <group>.</group>
+        <decimal>.</decimal>
+        <group>,</group>
         <length>15</length>
         <precision>0</precision>
         <trim_type>none</trim_type>
@@ -1827,8 +1918,8 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1632</xloc>
-      <yloc>400</yloc>
+      <xloc>1936</xloc>
+      <yloc>368</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
@@ -1877,8 +1968,8 @@
     <calculation>
       <field_name>esfuerzo</field_name>
       <calc_type>DIVIDE</calc_type>
-      <field_a>renta_media_anual_hogar</field_a>
-      <field_b>alquiler_mensual_anual</field_b>
+      <field_a>alquiler_mensual_anual</field_a>
+      <field_b>renta_media_anual_hogar</field_b>
       <field_c/>
       <value_type>None</value_type>
       <value_length>2</value_length>
@@ -2199,11 +2290,11 @@
       </field>
       <field>
         <name>ratio_precio_alquiler</name>
-        <type>Integer</type>
-        <format>#</format>
+        <type>Number</type>
+        <format>#.##</format>
         <currency>€</currency>
-        <decimal>,</decimal>
-        <group>.</group>
+        <decimal>.</decimal>
+        <group>,</group>
         <nullif/>
         <trim_type>none</trim_type>
         <length>15</length>
@@ -2399,7 +2490,32 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1632</xloc>
+      <xloc>1952</xloc>
+      <yloc>96</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>dummy</name>
+    <type>Dummy</type>
+    <description/>
+    <distribute>N</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>1808</xloc>
       <yloc>96</yloc>
       <draw>Y</draw>
     </GUI>
