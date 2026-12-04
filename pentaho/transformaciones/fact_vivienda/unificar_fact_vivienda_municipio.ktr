@@ -477,6 +477,10 @@
         <attribute>N</attribute>
       </attribute>
       <attribute>
+        <code>MSSQL_DOUBLE_DECIMAL_SEPARATOR</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
         <code>PORT_NUMBER</code>
         <attribute>22550</attribute>
       </attribute>
@@ -563,16 +567,6 @@
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Ordenar por municipio y periodo</from>
-      <to>esfuerzo</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
-      <from>esfuerzo</from>
-      <to>Filtrar periodo y municipios</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
       <from>Filtrar periodo y municipios</from>
       <to>dummy</to>
       <enabled>Y</enabled>
@@ -585,6 +579,16 @@
     <hop>
       <from>dummy</from>
       <to>Salida Tabla</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Ordenar por municipio y periodo</from>
+      <to>esfuerzo</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>esfuerzo</from>
+      <to>Filtrar periodo y municipios</to>
       <enabled>Y</enabled>
     </hop>
   </order>
@@ -1119,7 +1123,7 @@
       </field>
       <field>
         <name>precio_medio_vivienda</name>
-        <type>Integer</type>
+        <type>Number</type>
         <format>#</format>
         <currency>€</currency>
         <decimal>,</decimal>
@@ -1924,8 +1928,8 @@
     </GUI>
   </step>
   <step>
-    <name>esfuerzo</name>
-    <type>Calculator</type>
+    <name>dummy</name>
+    <type>Dummy</type>
     <description/>
     <distribute>N</distribute>
     <custom_distribution/>
@@ -1934,52 +1938,6 @@
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <failIfNoFile>Y</failIfNoFile>
-    <calculation>
-      <field_name>cte</field_name>
-      <calc_type>CONSTANT</calc_type>
-      <field_a>12</field_a>
-      <field_b/>
-      <field_c/>
-      <value_type>Integer</value_type>
-      <value_length>-1</value_length>
-      <value_precision>-1</value_precision>
-      <remove>Y</remove>
-      <conversion_mask/>
-      <decimal_symbol/>
-      <grouping_symbol/>
-      <currency_symbol/>
-    </calculation>
-    <calculation>
-      <field_name>alquiler_mensual_anual</field_name>
-      <calc_type>MULTIPLY</calc_type>
-      <field_a>alquiler_mensual_medio</field_a>
-      <field_b>cte</field_b>
-      <field_c/>
-      <value_type>Number</value_type>
-      <value_length>-1</value_length>
-      <value_precision>-1</value_precision>
-      <remove>Y</remove>
-      <conversion_mask/>
-      <decimal_symbol/>
-      <grouping_symbol/>
-      <currency_symbol/>
-    </calculation>
-    <calculation>
-      <field_name>esfuerzo</field_name>
-      <calc_type>DIVIDE</calc_type>
-      <field_a>alquiler_mensual_anual</field_a>
-      <field_b>renta_media_anual_hogar</field_b>
-      <field_c/>
-      <value_type>None</value_type>
-      <value_length>2</value_length>
-      <value_precision>3</value_precision>
-      <remove>N</remove>
-      <conversion_mask>#.###</conversion_mask>
-      <decimal_symbol>.</decimal_symbol>
-      <grouping_symbol/>
-      <currency_symbol/>
-    </calculation>
     <attributes/>
     <cluster_schema/>
     <remotesteps>
@@ -1989,7 +1947,7 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1504</xloc>
+      <xloc>1808</xloc>
       <yloc>96</yloc>
       <draw>Y</draw>
     </GUI>
@@ -2496,8 +2454,8 @@
     </GUI>
   </step>
   <step>
-    <name>dummy</name>
-    <type>Dummy</type>
+    <name>esfuerzo</name>
+    <type>Calculator</type>
     <description/>
     <distribute>N</distribute>
     <custom_distribution/>
@@ -2506,6 +2464,97 @@
       <method>none</method>
       <schema_name/>
     </partitioning>
+    <failIfNoFile>Y</failIfNoFile>
+    <calculation>
+      <field_name>cte</field_name>
+      <calc_type>CONSTANT</calc_type>
+      <field_a>12</field_a>
+      <field_b/>
+      <field_c/>
+      <value_type>Integer</value_type>
+      <value_length>-1</value_length>
+      <value_precision>-1</value_precision>
+      <remove>Y</remove>
+      <conversion_mask/>
+      <decimal_symbol/>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>alquiler_mensual_anual</field_name>
+      <calc_type>MULTIPLY</calc_type>
+      <field_a>alquiler_mensual_medio</field_a>
+      <field_b>cte</field_b>
+      <field_c/>
+      <value_type>Number</value_type>
+      <value_length>-1</value_length>
+      <value_precision>-1</value_precision>
+      <remove>Y</remove>
+      <conversion_mask/>
+      <decimal_symbol/>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>esfuerzo</field_name>
+      <calc_type>DIVIDE</calc_type>
+      <field_a>alquiler_mensual_anual</field_a>
+      <field_b>renta_media_anual_hogar</field_b>
+      <field_c/>
+      <value_type>None</value_type>
+      <value_length>2</value_length>
+      <value_precision>3</value_precision>
+      <remove>N</remove>
+      <conversion_mask>#.###</conversion_mask>
+      <decimal_symbol>.</decimal_symbol>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>renta_comprar</field_name>
+      <calc_type>DIVIDE</calc_type>
+      <field_a>precio_medio_vivienda</field_a>
+      <field_b>renta_media_anual_hogar</field_b>
+      <field_c/>
+      <value_type>Number</value_type>
+      <value_length>2</value_length>
+      <value_precision>3</value_precision>
+      <remove>N</remove>
+      <conversion_mask>#.###</conversion_mask>
+      <decimal_symbol>.</decimal_symbol>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>alquiler_mensual_anual_q1</field_name>
+      <calc_type>MULTIPLY</calc_type>
+      <field_a>alquiler_mensual_q1</field_a>
+      <field_b>cte</field_b>
+      <field_c/>
+      <value_type>Number</value_type>
+      <value_length>-1</value_length>
+      <value_precision>-1</value_precision>
+      <remove>Y</remove>
+      <conversion_mask/>
+      <decimal_symbol/>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>esfuerzo_q1</field_name>
+      <calc_type>DIVIDE</calc_type>
+      <field_a>alquiler_mensual_anual_q1</field_a>
+      <field_b>renta_media_anual_hogar</field_b>
+      <field_c/>
+      <value_type>None</value_type>
+      <value_length>2</value_length>
+      <value_precision>3</value_precision>
+      <remove>N</remove>
+      <conversion_mask>#.###</conversion_mask>
+      <decimal_symbol>.</decimal_symbol>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
     <attributes/>
     <cluster_schema/>
     <remotesteps>
@@ -2515,7 +2564,7 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1808</xloc>
+      <xloc>1504</xloc>
       <yloc>96</yloc>
       <draw>Y</draw>
     </GUI>
