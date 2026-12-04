@@ -64,14 +64,14 @@ CREATE TABLE fact_vivienda (
 
     num_centros_sanitarios                INT,
     esfuerzo                              DECIMAL(6,3),
+    esfuerzo_q1                           DECIMAL(6,3),   -- nueva: alquiler Q1 anual / renta hogar
+    anios_renta_compra                    DECIMAL(9,3),   -- nueva: precio medio vivienda / renta hogar
 
     CONSTRAINT pk_fact_vivienda PRIMARY KEY (cod_municipio, periodo),
 
     CONSTRAINT fk_vivienda_region FOREIGN KEY (cod_municipio)
-        REFERENCES dim_municipio (cod_municipio)
-        ON DELETE CASCADE,
+        REFERENCES dim_municipio (cod_municipio),
 
     CONSTRAINT fk_vivienda_fecha FOREIGN KEY (periodo)
         REFERENCES fecha (periodo)
-        ON DELETE CASCADE
 );

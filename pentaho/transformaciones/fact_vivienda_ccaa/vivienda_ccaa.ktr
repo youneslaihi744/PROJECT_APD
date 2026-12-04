@@ -478,10 +478,6 @@
         <attribute>N</attribute>
       </attribute>
       <attribute>
-        <code>MSSQL_DOUBLE_DECIMAL_SEPARATOR</code>
-        <attribute>N</attribute>
-      </attribute>
-      <attribute>
         <code>PORT_NUMBER</code>
         <attribute>22550</attribute>
       </attribute>
@@ -884,8 +880,8 @@
         <stream_name>saldo_total</stream_name>
       </field>
       <field>
-        <column_name>ratio_viviendas_saldo</column_name>
-        <stream_name>ratio_viviendas_saldo</stream_name>
+        <column_name>ratio_saldo_viviendas</column_name>
+        <stream_name>ratio_saldo_viviendas</stream_name>
       </field>
     </fields>
     <attributes/>
@@ -967,16 +963,16 @@
         <jsScript_type>0</jsScript_type>
         <jsScript_name>Script 1</jsScript_name>
         <jsScript_script>//Script here
-if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo_total != 0) {
-    var ratio_viviendas_saldo = Number((Saldo_total / viviendas_terminadas ).toFixed(3));
+if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; viviendas_terminadas != 0) {
+    var ratio_saldo_viviendas = Number((Saldo_total / viviendas_terminadas).toFixed(3));
 }
 </jsScript_script>
       </jsScript>
     </jsScripts>
     <fields>
       <field>
-        <name>ratio_viviendas_saldo</name>
-        <rename>ratio_viviendas_saldo</rename>
+        <name>ratio_saldo_viviendas</name>
+        <rename>ratio_saldo_viviendas</rename>
         <type>Number</type>
         <length>-1</length>
         <precision>-1</precision>
@@ -1112,7 +1108,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo
         <precision>0</precision>
       </field>
       <field>
-        <name>ratio_viviendas_saldo</name>
+        <name>ratio_saldo_viviendas</name>
         <type>Number</type>
         <format/>
         <currency/>
@@ -1505,7 +1501,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; Saldo
     </partitioning>
     <fields>
       <field>
-        <name>ratio_viviendas_saldo</name>
+        <name>ratio_saldo_viviendas</name>
         <type>Number</type>
         <format/>
         <currency/>

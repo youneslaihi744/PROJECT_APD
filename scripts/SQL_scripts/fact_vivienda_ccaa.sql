@@ -11,7 +11,7 @@ CREATE TABLE fact_vivienda_ccaa (
     Salario_medio DECIMAL(9,3) ,
     viviendas_terminadas INT , 
     saldo_total INT , 
-    ratio_viviendas_saldo DECIMAL(5,3) ,
+    ratio_saldo_viviendas DECIMAL(9,3) ,   -- saldo_total / viviendas_terminadas
 
   
     CONSTRAINT pk_region PRIMARY KEY (cod_ccaa, periodo),
@@ -19,8 +19,7 @@ CREATE TABLE fact_vivienda_ccaa (
     CONSTRAINT fk_vivienda_comunidad_autonoma FOREIGN KEY (cod_ccaa) 
         REFERENCES dim_ccaa (cod_ccaa)
         ON DELETE CASCADE,
-        
     CONSTRAINT fk_vivienda_fecha_ccaa FOREIGN KEY (periodo) 
         REFERENCES fecha (periodo)
-        ON DELETE CASCADE
+	ON DELETE CASCADE
 );

@@ -477,10 +477,6 @@
         <attribute>N</attribute>
       </attribute>
       <attribute>
-        <code>MSSQL_DOUBLE_DECIMAL_SEPARATOR</code>
-        <attribute>N</attribute>
-      </attribute>
-      <attribute>
         <code>PORT_NUMBER</code>
         <attribute>22550</attribute>
       </attribute>
@@ -567,6 +563,16 @@
       <enabled>Y</enabled>
     </hop>
     <hop>
+      <from>Ordenar por municipio y periodo</from>
+      <to>ingienieria_caracteristicas</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>ingienieria_caracteristicas</from>
+      <to>Filtrar periodo y municipios</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
       <from>Filtrar periodo y municipios</from>
       <to>dummy</to>
       <enabled>Y</enabled>
@@ -579,16 +585,6 @@
     <hop>
       <from>dummy</from>
       <to>Salida Tabla</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
-      <from>Ordenar por municipio y periodo</from>
-      <to>esfuerzo</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
-      <from>esfuerzo</from>
-      <to>Filtrar periodo y municipios</to>
       <enabled>Y</enabled>
     </hop>
   </order>
@@ -1123,7 +1119,7 @@
       </field>
       <field>
         <name>precio_medio_vivienda</name>
-        <type>Number</type>
+        <type>Integer</type>
         <format>#</format>
         <currency>€</currency>
         <decimal>,</decimal>
@@ -1912,6 +1908,14 @@
         <column_name>porcentaje_viviendas_turisticas</column_name>
         <stream_name>pct_vivienda_turistica</stream_name>
       </field>
+      <field>
+        <column_name>anios_renta_compra</column_name>
+        <stream_name>anios_renta_compra</stream_name>
+      </field>
+      <field>
+        <column_name>esfuerzo_q1</column_name>
+        <stream_name>esfuerzo_q1</stream_name>
+      </field>
     </fields>
     <attributes/>
     <cluster_schema/>
@@ -1948,6 +1952,137 @@
     </remotesteps>
     <GUI>
       <xloc>1808</xloc>
+      <yloc>96</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>ingienieria_caracteristicas</name>
+    <type>Calculator</type>
+    <description/>
+    <distribute>N</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <failIfNoFile>Y</failIfNoFile>
+    <calculation>
+      <field_name>cte</field_name>
+      <calc_type>CONSTANT</calc_type>
+      <field_a>12</field_a>
+      <field_b/>
+      <field_c/>
+      <value_type>Integer</value_type>
+      <value_length>-1</value_length>
+      <value_precision>-1</value_precision>
+      <remove>Y</remove>
+      <conversion_mask/>
+      <decimal_symbol/>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>alquiler_mensual_anual</field_name>
+      <calc_type>MULTIPLY</calc_type>
+      <field_a>alquiler_mensual_medio</field_a>
+      <field_b>cte</field_b>
+      <field_c/>
+      <value_type>Number</value_type>
+      <value_length>-1</value_length>
+      <value_precision>-1</value_precision>
+      <remove>Y</remove>
+      <conversion_mask/>
+      <decimal_symbol/>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>esfuerzo</field_name>
+      <calc_type>DIVIDE</calc_type>
+      <field_a>alquiler_mensual_anual</field_a>
+      <field_b>renta_media_anual_hogar</field_b>
+      <field_c/>
+      <value_type>None</value_type>
+      <value_length>2</value_length>
+      <value_precision>3</value_precision>
+      <remove>N</remove>
+      <conversion_mask>#.###</conversion_mask>
+      <decimal_symbol>.</decimal_symbol>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>precio_medio_vivienda_num</field_name>
+      <calc_type>COPY_FIELD</calc_type>
+      <field_a>precio_medio_vivienda</field_a>
+      <field_b/>
+      <field_c/>
+      <value_type>Number</value_type>
+      <value_length>-1</value_length>
+      <value_precision>-1</value_precision>
+      <remove>Y</remove>
+      <conversion_mask/>
+      <decimal_symbol/>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>anios_renta_compra</field_name>
+      <calc_type>DIVIDE</calc_type>
+      <field_a>precio_medio_vivienda_num</field_a>
+      <field_b>renta_media_anual_hogar</field_b>
+      <field_c/>
+      <value_type>Number</value_type>
+      <value_length>9</value_length>
+      <value_precision>3</value_precision>
+      <remove>N</remove>
+      <conversion_mask>#.###</conversion_mask>
+      <decimal_symbol>.</decimal_symbol>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>alquiler_q1_anual</field_name>
+      <calc_type>MULTIPLY</calc_type>
+      <field_a>alquiler_mensual_q1</field_a>
+      <field_b>cte</field_b>
+      <field_c/>
+      <value_type>Number</value_type>
+      <value_length>-1</value_length>
+      <value_precision>-1</value_precision>
+      <remove>Y</remove>
+      <conversion_mask/>
+      <decimal_symbol/>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <calculation>
+      <field_name>esfuerzo_q1</field_name>
+      <calc_type>DIVIDE</calc_type>
+      <field_a>alquiler_q1_anual</field_a>
+      <field_b>renta_media_anual_hogar</field_b>
+      <field_c/>
+      <value_type>Number</value_type>
+      <value_length>9</value_length>
+      <value_precision>3</value_precision>
+      <remove>N</remove>
+      <conversion_mask>#.###</conversion_mask>
+      <decimal_symbol>.</decimal_symbol>
+      <grouping_symbol/>
+      <currency_symbol/>
+    </calculation>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>1504</xloc>
       <yloc>96</yloc>
       <draw>Y</draw>
     </GUI>
@@ -2438,6 +2573,30 @@
         <length>2</length>
         <precision>3</precision>
       </field>
+      <field>
+        <name>anios_renta_compra</name>
+        <type>Number</type>
+        <format>#.###</format>
+        <currency/>
+        <decimal>.</decimal>
+        <group/>
+        <nullif/>
+        <trim_type>none</trim_type>
+        <length>9</length>
+        <precision>3</precision>
+      </field>
+      <field>
+        <name>esfuerzo_q1</name>
+        <type>Number</type>
+        <format>#.###</format>
+        <currency/>
+        <decimal>.</decimal>
+        <group/>
+        <nullif/>
+        <trim_type>none</trim_type>
+        <length>9</length>
+        <precision>3</precision>
+      </field>
     </fields>
     <attributes/>
     <cluster_schema/>
@@ -2449,122 +2608,6 @@
     </remotesteps>
     <GUI>
       <xloc>1952</xloc>
-      <yloc>96</yloc>
-      <draw>Y</draw>
-    </GUI>
-  </step>
-  <step>
-    <name>esfuerzo</name>
-    <type>Calculator</type>
-    <description/>
-    <distribute>N</distribute>
-    <custom_distribution/>
-    <copies>1</copies>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <failIfNoFile>Y</failIfNoFile>
-    <calculation>
-      <field_name>cte</field_name>
-      <calc_type>CONSTANT</calc_type>
-      <field_a>12</field_a>
-      <field_b/>
-      <field_c/>
-      <value_type>Integer</value_type>
-      <value_length>-1</value_length>
-      <value_precision>-1</value_precision>
-      <remove>Y</remove>
-      <conversion_mask/>
-      <decimal_symbol/>
-      <grouping_symbol/>
-      <currency_symbol/>
-    </calculation>
-    <calculation>
-      <field_name>alquiler_mensual_anual</field_name>
-      <calc_type>MULTIPLY</calc_type>
-      <field_a>alquiler_mensual_medio</field_a>
-      <field_b>cte</field_b>
-      <field_c/>
-      <value_type>Number</value_type>
-      <value_length>-1</value_length>
-      <value_precision>-1</value_precision>
-      <remove>Y</remove>
-      <conversion_mask/>
-      <decimal_symbol/>
-      <grouping_symbol/>
-      <currency_symbol/>
-    </calculation>
-    <calculation>
-      <field_name>esfuerzo</field_name>
-      <calc_type>DIVIDE</calc_type>
-      <field_a>alquiler_mensual_anual</field_a>
-      <field_b>renta_media_anual_hogar</field_b>
-      <field_c/>
-      <value_type>None</value_type>
-      <value_length>2</value_length>
-      <value_precision>3</value_precision>
-      <remove>N</remove>
-      <conversion_mask>#.###</conversion_mask>
-      <decimal_symbol>.</decimal_symbol>
-      <grouping_symbol/>
-      <currency_symbol/>
-    </calculation>
-    <calculation>
-      <field_name>renta_comprar</field_name>
-      <calc_type>DIVIDE</calc_type>
-      <field_a>precio_medio_vivienda</field_a>
-      <field_b>renta_media_anual_hogar</field_b>
-      <field_c/>
-      <value_type>Number</value_type>
-      <value_length>2</value_length>
-      <value_precision>3</value_precision>
-      <remove>N</remove>
-      <conversion_mask>#.###</conversion_mask>
-      <decimal_symbol>.</decimal_symbol>
-      <grouping_symbol/>
-      <currency_symbol/>
-    </calculation>
-    <calculation>
-      <field_name>alquiler_mensual_anual_q1</field_name>
-      <calc_type>MULTIPLY</calc_type>
-      <field_a>alquiler_mensual_q1</field_a>
-      <field_b>cte</field_b>
-      <field_c/>
-      <value_type>Number</value_type>
-      <value_length>-1</value_length>
-      <value_precision>-1</value_precision>
-      <remove>Y</remove>
-      <conversion_mask/>
-      <decimal_symbol/>
-      <grouping_symbol/>
-      <currency_symbol/>
-    </calculation>
-    <calculation>
-      <field_name>esfuerzo_q1</field_name>
-      <calc_type>DIVIDE</calc_type>
-      <field_a>alquiler_mensual_anual_q1</field_a>
-      <field_b>renta_media_anual_hogar</field_b>
-      <field_c/>
-      <value_type>None</value_type>
-      <value_length>2</value_length>
-      <value_precision>3</value_precision>
-      <remove>N</remove>
-      <conversion_mask>#.###</conversion_mask>
-      <decimal_symbol>.</decimal_symbol>
-      <grouping_symbol/>
-      <currency_symbol/>
-    </calculation>
-    <attributes/>
-    <cluster_schema/>
-    <remotesteps>
-      <input>
-      </input>
-      <output>
-      </output>
-    </remotesteps>
-    <GUI>
-      <xloc>1504</xloc>
       <yloc>96</yloc>
       <draw>Y</draw>
     </GUI>

@@ -8,6 +8,7 @@ CREATE TABLE fecha(
     periodo         SMALLINT    NOT NULL,
     covid           BOOLEAN     NOT NULL,
     ley_vivienda    BOOLEAN     NOT NULL,
+    tipo_interes    DECIMAL(6,3),           -- media anual tipo medio adquisición vivienda libre >3 años, EC España (BdE be1901 BE_19_1.11), solo 2017-2024
     
     CONSTRAINT pk_fecha PRIMARY KEY (periodo),
     CONSTRAINT is_a_year CHECK (periodo BETWEEN 2010 AND 2026)
@@ -122,6 +123,8 @@ CREATE TABLE fact_vivienda (
 
     num_centros_sanitarios                INT,
     esfuerzo                              DECIMAL(6,3),
+    esfuerzo_q1                           DECIMAL(6,3),   -- nueva: alquiler Q1 anual / renta hogar
+    anios_renta_compra                    DECIMAL(9,3),   -- nueva: precio medio vivienda / renta hogar
 
     CONSTRAINT pk_fact_vivienda PRIMARY KEY (cod_municipio, periodo),
 
@@ -145,7 +148,7 @@ CREATE TABLE fact_vivienda_ccaa (
     Salario_medio DECIMAL(9,3) ,
     viviendas_terminadas INT , 
     saldo_total INT , 
-    ratio_viviendas_saldo DECIMAL(5,3) ,
+    ratio_saldo_viviendas DECIMAL(9,3) ,   -- saldo_total / viviendas_terminadas
 
   
     CONSTRAINT pk_region PRIMARY KEY (cod_ccaa, periodo),
