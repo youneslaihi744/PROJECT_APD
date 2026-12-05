@@ -27,7 +27,7 @@ npm run figuras    # exporta los gráficos a PNG en figuras/ (ver figuras/README
 | `src/variables.ts` | Variables que se pueden pintar (solo intensivas en provincias y CCAA) |
 | `src/scales.ts` | Escalas de color por cuantiles (6 clases) y divergente centrada en 0; rampas validadas con el validador de la skill dataviz sobre `#131824` |
 | `src/topbar.ts`, `src/sidebar.ts` | Barra superior (nivel, variable, año, valor o frente al total) y menú lateral (filtros y ranking) |
-| `src/drawer.ts`, `src/tabs.ts` | Panel de análisis desplegable y de ancho ajustable, con sus pestañas (General con medidas a elegir, M2, M3, M4, M7, M9, M12) |
+| `src/drawer.ts`, `src/tabs.ts` | Panel de análisis desplegable y de ancho ajustable, con sus pestañas |
 | `src/charts.ts` | Gráficos SVG: líneas con cruz y tooltip, sparklines, dispersión y perfil (z) |
 | `src/calc.ts` | Cálculos que se rehacen en el navegador (cuota hipotecaria con otro plazo) |
 | `src/views/` | Vistas de Relaciones (M5, M10) y Metodología |
