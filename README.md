@@ -106,4 +106,33 @@ Junta en **una sola tabla por CCAA y año** cuatro fuentes ya preparadas: `ipv.c
 6. **Filtrar años:** nos quedamos con los años 2017 al 2024
 7. **Guardar** en `vivienda_caa.csv`.
 
+## Transformaciones Demografía
+### 1 Transformacion Demografía Enriquecimiento
+
+![Flujo aspectos económicos](img/Transformacion-Demografia-Enriquecimiento-1.PNG)
+
+1. **Leer** los dos CSV de distinta procedencia: uno del **INE** (nivel municipal) y otro de **Kaggle** (nivel provincial).
+2. **Limpiar y filtrar el CSV del INE:** mediante **Selecciona/Renombra valores** se eliminan la columna `Total Nacional` y `sexo`; con **Filtrar filas** se descartan los valores nacionales (deducibles desde los municipios) y el desglose por género.
+3. **Ingeniería de características (INE):** se aplica **Des-Normalización de fila** sobre `Indicadores` para obtener `Poblacion` y `Porcenaje_Poblacion_extranjera`, y se calcula `Personas_extranjeras` por año y municipio. Con **Valor JavaScript modificado** se crea además la columna `Provincia` según el municipio para el cruce posterior.
+4. **Limpiar y filtrar el CSV de Kaggle:** con **Selecciona/Renombra valores** se quitan `Sex` y `Age_(five_year_groups)`; mediante **Filtrar filas** se eliminan totales nacionales, desgloses no totales de edad/sexo y filas de nacionalidad española (calculables restando la población extranjera al total).
+5. **Ingeniería de características (Kaggle):** se desnormaliza `Spaniards/Foreigners` para extraer `Personas_extranjeras_provincia` y `Poblacion_provincia`, y se deriva `Porcentaje_poblacion_extranjera_provincia`.
+6. **Cruzar y enriquecer datos:** mediante **Búsqueda en flujo de datos** por `Provincia` y `Periodo` se enlazan ambos flujos para que una transformación posterior pueda imputar faltantes del INE con datos provinciales de Kaggle.
+7. **Normalizar códigos:** se usa otra **Búsqueda en flujo de datos** para mapear los nombres de municipios a su código de referencia y **Valor JavaScript modificado** para asignar el código de provincia.
+
+### 2 Transformación demografía eliminar nulos
+![Flujo aspectos económicos](img/Transformacion-Demografia-Resolver-Nulos-2.PNG)
+1. **Leer** el CSV de entrada y calcular valores de filas anteriores y siguientes mediante **Analytic query**.
+2. **Estimar valores provinciales faltantes:** si **Poblacion_provincia** o **Personas_extranjeras_provincia** son nulos, se calculan a partir del crecimiento logarítmico entre el año anterior y el de cinco periodos atrás.
+3. **Imputar valores municipales faltantes:** si **Poblacion** o **Personas_extranjeras** son nulos, primero se aplica interpolación lineal entre el año anterior y el siguiente; si no es posible, se estima usando la proporción del municipio respecto a la provincia en el año anterior multiplicada por el valor provincial.
+4. **Recalcular proporciones:** cuando falta **Porcentaje_Poblacion_extranjera** o **Porcentaje_poblacion_extranjera_provincia** y existen los datos base con denominador distinto de cero, se recalculan sus porcentajes.
+5. **Limpiar y guardar:** mediante **Selecciona/Renombra valores** (**Eliminamos valores siguientes y anteriores**) se eliminan las columnas auxiliares de apoyo y se guarda el resultado con **Salida Fichero de Texto**.
+
+### 3 Job Bucle Demografía resolver nulos
+
+![Flujo aspectos económicos](img/Job-Resolver-Nulos-Demografia.PNG)
+1. **Ejecutar en bucle** la transformación de eliminación de nulos sobre el mismo archivo hasta **10 veces** en secuencia, cubriendo el máximo de nulos encadenados en **Poblacion** y **Personas_extranjeras**.
+
+### 4 Transformación-Final-Normalización-Demografía
+![Flujo aspectos económicos](img/transformacion-Demografia-Normalizacion.PNG)
+1. **Eliminar columnas provinciales** y dejar únicamente los campos necesarios para cargar los datos en el almacén de datos.
 <!-- Siguientes apartados: copiar la estructura de arriba (título, captura, pasos numerados) -->
