@@ -99,11 +99,11 @@ Contiene **cuatro flujos independientes**.
 Junta en **una sola tabla por CCAA y año** cuatro fuentes ya preparadas: `ipv.csv`, `salario_medio.csv`, `viviendas_terminadas.csv` y `saldo.csv`.
 
 1. **Leer** los cuatro CSV de `csv transformados/`.
-2. **Quedarse con los años desde 2010.**
-3. **Ordenar** cada fuente por comunidad y año. Es obligatorio para poder unirlas.
-4. **Unir las cuatro** (*Multiway merge join*, `FULL OUTER`) por comunidad y año. Con la unión completa no se pierde ninguna fila aunque una fuente no tenga ese año.
-5. **Seleccionar columnas:** `Codigo_INE`, `Periodo`, `Indice_IPV`, `Salario_medio`, `viviendas_terminadas` y `Saldo_total`.
-6. **Calcular `ratio_viviendas_saldo`:** viviendas terminadas dividido entre el saldo migratorio, con 3 decimales. Solo se calcula si ambos datos existen y el saldo no es 0.
+2. **Ordenar** cada fuente por comunidad y año. Es obligatorio para poder unirlas.
+3. **Unir las cuatro** (*Multiway merge join*, `FULL OUTER`) por comunidad y año. Con la unión completa no se pierde ninguna fila aunque una fuente no tenga ese año.
+4. **Seleccionar columnas:** `Codigo_INE`, `Periodo`, `Indice_IPV`, `Salario_medio`, `viviendas_terminadas` y `Saldo_total`.
+5. **Calcular `ratio_viviendas_saldo`:** viviendas terminadas dividido entre el saldo migratorio, con 3 decimales. Solo se calcula si ambos datos existen y el saldo no es 0.
+6. **Filtrar años:** nos quedamos con los años 2017 al 2024
 7. **Guardar** en `vivienda_caa.csv`.
 
 <!-- Siguientes apartados: copiar la estructura de arriba (título, captura, pasos numerados) -->
