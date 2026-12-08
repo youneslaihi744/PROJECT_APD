@@ -109,7 +109,7 @@ Junta en **una sola tabla por CCAA y año** cuatro fuentes ya preparadas: `ipv.c
 ## Transformaciones Demografía
 ### 1 Transformacion Demografía Enriquecimiento
 
-![Flujo aspectos económicos](img/Transformacion-Demografia-Enriquecimiento-1.PNG)
+![Flujo demografia](img/Transformacion-Demografia-Enriquecimiento-1.PNG)
 
 1. **Leer** los dos CSV de distinta procedencia: uno del **INE** (nivel municipal) y otro de **Kaggle** (nivel provincial).
 2. **Limpiar y filtrar el CSV del INE:** mediante **Selecciona/Renombra valores** se eliminan la columna `Total Nacional` y `sexo`; con **Filtrar filas** se descartan los valores nacionales (deducibles desde los municipios) y el desglose por género.
@@ -120,7 +120,7 @@ Junta en **una sola tabla por CCAA y año** cuatro fuentes ya preparadas: `ipv.c
 7. **Normalizar códigos:** se usa otra **Búsqueda en flujo de datos** para mapear los nombres de municipios a su código de referencia y **Valor JavaScript modificado** para asignar el código de provincia.
 
 ### 2 Transformación demografía eliminar nulos
-![Flujo aspectos económicos](img/Transformacion-Demografia-Resolver-Nulos-2.PNG)
+![Flujo demografia](img/Transformacion-Demografia-Resolver-Nulos-2.PNG)
 1. **Leer** el CSV de entrada y calcular valores de filas anteriores y siguientes mediante **Analytic query**.
 2. **Estimar valores provinciales faltantes:** si **Poblacion_provincia** o **Personas_extranjeras_provincia** son nulos, se calculan a partir del crecimiento logarítmico entre el año anterior y el de cinco periodos atrás.
 3. **Imputar valores municipales faltantes:** si **Poblacion** o **Personas_extranjeras** son nulos, primero se aplica interpolación lineal entre el año anterior y el siguiente; si no es posible, se estima usando la proporción del municipio respecto a la provincia en el año anterior multiplicada por el valor provincial.
@@ -129,10 +129,19 @@ Junta en **una sola tabla por CCAA y año** cuatro fuentes ya preparadas: `ipv.c
 
 ### 3 Job Bucle Demografía resolver nulos
 
-![Flujo aspectos económicos](img/Job-Resolver-Nulos-Demografia.PNG)
+![Flujo demografia](img/Job-Resolver-Nulos-Demografia.PNG)
 1. **Ejecutar en bucle** la transformación de eliminación de nulos sobre el mismo archivo hasta **10 veces** en secuencia, cubriendo el máximo de nulos encadenados en **Poblacion** y **Personas_extranjeras**.
 
 ### 4 Transformación-Final-Normalización-Demografía
-![Flujo aspectos económicos](img/transformacion-Demografia-Normalizacion.PNG)
+![Flujo demografia](img/transformacion-Demografia-Normalizacion.PNG)
 1. **Eliminar columnas provinciales** y dejar únicamente los campos necesarios para cargar los datos en el almacén de datos.
+
+### Transformación Turismo
+![Transformacion turismo](img/transformacion-turismo.PNG)
+1. **Leer** los datos de entrada desde **Entrada Fichero de Texto** y filtrar para eliminar registros de comunidades y provincias mediante **ELIMINAR valones de comunidades y provincias**.
+2. **Transformar campos con JavaScript:** en **Valor JavaScript modificado** se extrae el año de **Periodo** (por ejemplo, `"2021M02"` pasa a `2021`) y se limpia el código numérico inicial de **Municipios** (por ejemplo, `"04001 Abla"` queda como `"Abla"`), todo mediante expresiones regulares.
+3. **Ordenar y agrupar:** mediante **Ordenar filas 2** se ordena de forma ascendente por **Municipios** y **Periodo**, y con **Agrupar por** se calcula la **Media** de **Total** para cada combinación de **Municipios** y **Periodo**.
+4. **Preparar y ordenar para el cruce:** con **Selecciona/Renombra valores** se renombra **Municipios** a **cod_municipio** (manteniendo **Periodo** y **Total**), y se ordena de nuevo con **Ordenar filas**.
+5. **Cruzar con tabla de referencia:** se lee **referencia_municipios.csv** desde **Entrada Fichero de Texto 2** y mediante **Búsqueda en flujo de datos** se asocia el código de municipio correspondiente.
+6. **Seleccionar columnas y guardar:** con **Selecciona/Renombra valores 2** se dejan **Periodo**, **Total** y el código de municipio (**Municipio** renombrado a **cod_municipio**) y se exporta el resultado mediante **Salida Fichero de Texto 2 2**.
 <!-- Siguientes apartados: copiar la estructura de arriba (título, captura, pasos numerados) -->
