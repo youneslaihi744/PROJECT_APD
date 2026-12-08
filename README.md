@@ -18,8 +18,13 @@ En este proyecto usamos **Pentaho Data Integration** para limpiar y preparar los
 
 1. [Cómo funcionan las transformaciones](#1-cómo-funcionan-las-transformaciones)
 2. [Aspectos económicos](#2-aspectos-económicos)
-<!-- 3. [Siguiente apartado] -->
-<!-- 4. [Siguiente apartado] -->
+3. [Aspectos sociales](#3-aspectos-sociales)
+4. [Demografía](#4-demografía)
+5. [Turismo](#5-turismo)
+6. [Centros sanitarios](#6-centros-sanitarios)
+7. [Viviendas por CCAA](#7-viviendas-por-ccaa)
+8. [Tabla de hechos de vivienda (municipios)](#8-tabla-de-hechos-de-vivienda-municipios)
+9. [Carga de dimensiones](#9-carga-de-dimensiones)
 
 ---
 
@@ -106,8 +111,75 @@ Junta en **una sola tabla por CCAA y año** cuatro fuentes ya preparadas: `ipv.c
 6. **Filtrar años:** nos quedamos con los años 2017 al 2024
 7. **Guardar** en `vivienda_caa.csv`.
 
-## Transformaciones Demografía
-### 1 Transformacion Demografía Enriquecimiento
+---
+
+## 3. Aspectos sociales
+
+Este apartado tiene tres transformaciones que se ejecutan en cadena. La primera completa los huecos de alquiler del INE con fuentes forales, la segunda pasa los indicadores a columnas y la tercera pone el código INE y calcula indicadores nuevos.
+
+```
+complementar_alquiler_aspectos_sociales.ktr        →   aspectos_sociales_completo.csv
+aspectos_sociales_a_columnas.ktr                   →   aspectos_sociales_columnas.csv
+aspectos_sociales_extraccion_caracteristicas.ktr   →   aspectos_sociales.csv
+```
+
+### 3.1 `complementar_alquiler_aspectos_sociales.ktr`
+
+![Flujo complementar alquiler](img/complementar_alquiler.png)
+
+El INE no publica el alquiler de los municipios de régimen foral (Navarra y País Vasco), así que esos datos se toman de **Nastat** (Navarra) y de la **EMAL** (Gobierno Vasco).
+
+1. **Leer** cinco entradas: el CSV del INE `aspectos_sociales.csv`, los dos Excel de Nastat (alquiler mensual y por m², 2021-2024) y las hojas `T2.2` (renta mensual) y `T2.3` (renta por m²) del Excel de la EMAL (2016-2025).
+2. **Filtrar:** de Nastat solo Pamplona y de la EMAL solo Vitoria-Gasteiz, Irun, Donostia/San Sebastián y Bilbao.
+3. **Pivotar años a filas** (*Normalizar*): cada Excel trae una columna por año y pasa a una fila por año. En Nastat la columna se llama `Media_2021`, `P25_2021`… y se separa en `Periodo` y `Medida`.
+4. **Traducir al indicador del INE:** `Media`, `Mediana`, `P25` y `P75` pasan al nombre exacto del indicador del INE (por ejemplo, `Alquiler mensual medio (Euros)`). De la EMAL solo se usa la media.
+5. **Añadir constantes:** factor, decimales y fuente. Las fuentes dan el alquiler por m² **mensual** y el INE lo da **anual**, así que se multiplica por 12 y se deja con 1 decimal. El alquiler mensual se deja igual y sin decimales.
+6. **Unificar nombres:** `Pamplona` pasa a `Pamplona/Iruña` y `Donostia / San Sebastian` a `Donostia/San Sebastián`, como en el INE.
+7. **Convertir y dar formato:** se descartan los nulos, se aplica el factor, se redondea y el número se escribe con punto de miles, igual que en el CSV del INE. Los valores añadidos se guardan además en `aspectos_sociales_alquiler_complementos.csv` como registro.
+8. **Rellenar huecos:** se cruza el CSV del INE por municipio, indicador y año, y **solo se sustituyen las celdas `..`**. Las celdas vacías de 2010 y 2025 están vacías para todos los municipios y no se tocan.
+9. **Guardar** con las mismas columnas que el original en `aspectos_sociales_completo.csv`.
+
+### 3.2 `aspectos_sociales_a_columnas.ktr`
+
+![Flujo aspectos sociales a columnas](img/aspectos_sociales_a_columnas.png)
+
+1. **Leer** `aspectos_sociales_completo.csv`.
+2. **Limpiar con un script:** las filas sin municipio pasan a `Total Nacional`. El valor pasa a número (punto de miles y coma decimal), y `..` o vacío quedan como nulo.
+3. **Ordenar** por municipio y año.
+4. **Des-normalizar:** los 23 indicadores pasan a columnas. Incluyen hogares, viviendas, precios de venta, alquiler mensual y por m² (media, mediana y cuartiles) y delitos.
+5. **Interpolar Eivissa (07026) con una clase Java:** faltan `precio_medio_unifamiliar` y `precio_m2_unifamiliar` en 2019, 2022 y 2023. Se rellenan con interpolación lineal entre el año anterior y el siguiente con dato (2018-2020 y 2021-2024), redondeando a euros enteros.
+6. **Guardar** en `aspectos_sociales_columnas.csv`.
+
+### 3.3 `aspectos_sociales_extraccion_caracteristicas.ktr`
+
+![Flujo extracción características](img/aspectos_sociales_extraccion.png)
+
+1. **Leer** `aspectos_sociales_columnas.csv`.
+2. **Borrar columnas** que no se usan: viviendas según Catastro y según Censo, tamaño medio del hogar, delitos contra la libertad sexual y robos y hurtos.
+3. **Quitar** la fila `Total Nacional`.
+4. **Buscar el código** por nombre en `referencia_territorial.csv`.
+5. **Resolver excepciones:** los municipios que no encuentran código porque su nombre está escrito de otra forma se buscan en `equivalencias_manuales.csv`. Después se vuelven a juntar los dos flujos.
+6. **Calcular indicadores inmobiliarios:**
+   - `rentabilidad_bruta_alquiler` = alquiler anual por m² / precio por m² × 100
+   - `ratio_precio_alquiler` = precio por m² / alquiler anual por m² (años de alquiler para pagar la vivienda)
+   - `dispersion_mensual` = Q3 − Q1 del alquiler mensual, y `dispersion_mensual_relativa` = dispersión / mediana
+   - `dispersion_anual_m2` y `dispersion_anual_m2_relativa`: lo mismo con el alquiler anual por m²
+7. **Guardar** `cod_municipio`, `Periodo`, los indicadores y los nuevos cálculos en `aspectos_sociales.csv`.
+
+---
+
+## 4. Demografía
+
+Este apartado tiene tres transformaciones y un job que repite la segunda.
+
+```
+Transformacion-Demografia-Enriquecimiento-1.ktr   →   población INE + Kaggle cruzadas
+Transformacion-Demografia-Resolver-Nulos-2.ktr    →   nulos imputados (se ejecuta en bucle)
+Job-Resolver-Nulos-Demografia-3.kjb               →   repite la transformación 2 hasta 10 veces
+Trasnformaciones-Normalizarcion-Final-4.ktr       →   demografia.csv
+```
+
+### 4.1 `Transformacion-Demografia-Enriquecimiento-1.ktr`
 
 ![Flujo demografia](img/Transformacion-Demografia-Enriquecimiento-1.PNG)
 
@@ -119,29 +191,196 @@ Junta en **una sola tabla por CCAA y año** cuatro fuentes ya preparadas: `ipv.c
 6. **Cruzar y enriquecer datos:** mediante **Búsqueda en flujo de datos** por `Provincia` y `Periodo` se enlazan ambos flujos para que una transformación posterior pueda imputar faltantes del INE con datos provinciales de Kaggle.
 7. **Normalizar códigos:** se usa otra **Búsqueda en flujo de datos** para mapear los nombres de municipios a su código de referencia y **Valor JavaScript modificado** para asignar el código de provincia.
 
-### 2 Transformación demografía eliminar nulos
+### 4.2 `Transformacion-Demografia-Resolver-Nulos-2.ktr`
+
 ![Flujo demografia](img/Transformacion-Demografia-Resolver-Nulos-2.PNG)
+
 1. **Leer** el CSV de entrada y calcular valores de filas anteriores y siguientes mediante **Analytic query**.
 2. **Estimar valores provinciales faltantes:** si **Poblacion_provincia** o **Personas_extranjeras_provincia** son nulos, se calculan a partir del crecimiento logarítmico entre el año anterior y el de cinco periodos atrás.
 3. **Imputar valores municipales faltantes:** si **Poblacion** o **Personas_extranjeras** son nulos, primero se aplica interpolación lineal entre el año anterior y el siguiente; si no es posible, se estima usando la proporción del municipio respecto a la provincia en el año anterior multiplicada por el valor provincial.
 4. **Recalcular proporciones:** cuando falta **Porcentaje_Poblacion_extranjera** o **Porcentaje_poblacion_extranjera_provincia** y existen los datos base con denominador distinto de cero, se recalculan sus porcentajes.
 5. **Limpiar y guardar:** mediante **Selecciona/Renombra valores** (**Eliminamos valores siguientes y anteriores**) se eliminan las columnas auxiliares de apoyo y se guarda el resultado con **Salida Fichero de Texto**.
 
-### 3 Job Bucle Demografía resolver nulos
+### 4.3 `Job-Resolver-Nulos-Demografia-3.kjb`
 
 ![Flujo demografia](img/Job-Resolver-Nulos-Demografia.PNG)
+
 1. **Ejecutar en bucle** la transformación de eliminación de nulos sobre el mismo archivo hasta **10 veces** en secuencia, cubriendo el máximo de nulos encadenados en **Poblacion** y **Personas_extranjeras**.
 
-### 4 Transformación-Final-Normalización-Demografía
+### 4.4 `Trasnformaciones-Normalizarcion-Final-4.ktr`
+
 ![Flujo demografia](img/transformacion-Demografia-Normalizacion.PNG)
+
 1. **Eliminar columnas provinciales** y dejar únicamente los campos necesarios para cargar los datos en el almacén de datos.
 
-### Transformación Turismo
+---
+
+## 5. Turismo
+
+Una sola transformación que pasa el porcentaje mensual de viviendas turísticas del INE a una media anual por municipio.
+
+```
+Transformacion-Turismo.ktr   →   turismo-final.csv
+```
+
+### 5.1 `Transformacion-Turismo.ktr`
+
 ![Transformacion turismo](img/transformacion-turismo.PNG)
+
 1. **Leer** los datos de entrada desde **Entrada Fichero de Texto** y filtrar para eliminar registros de comunidades y provincias mediante **ELIMINAR valones de comunidades y provincias**.
 2. **Transformar campos con JavaScript:** en **Valor JavaScript modificado** se extrae el año de **Periodo** (por ejemplo, `"2021M02"` pasa a `2021`) y se limpia el código numérico inicial de **Municipios** (por ejemplo, `"04001 Abla"` queda como `"Abla"`), todo mediante expresiones regulares.
 3. **Ordenar y agrupar:** mediante **Ordenar filas 2** se ordena de forma ascendente por **Municipios** y **Periodo**, y con **Agrupar por** se calcula la **Media** de **Total** para cada combinación de **Municipios** y **Periodo**.
 4. **Preparar y ordenar para el cruce:** con **Selecciona/Renombra valores** se renombra **Municipios** a **cod_municipio** (manteniendo **Periodo** y **Total**), y se ordena de nuevo con **Ordenar filas**.
 5. **Cruzar con tabla de referencia:** se lee **referencia_municipios.csv** desde **Entrada Fichero de Texto 2** y mediante **Búsqueda en flujo de datos** se asocia el código de municipio correspondiente.
 6. **Seleccionar columnas y guardar:** con **Selecciona/Renombra valores 2** se dejan **Periodo**, **Total** y el código de municipio (**Municipio** renombrado a **cod_municipio**) y se exporta el resultado mediante **Salida Fichero de Texto 2 2**.
-<!-- Siguientes apartados: copiar la estructura de arriba (título, captura, pasos numerados) -->
+
+---
+
+## 6. Centros sanitarios
+
+Cuenta los hospitales de cada municipio y año a partir del **Catálogo Nacional de Hospitales** (un fichero `CNH_AAAA` por año). Unos años vienen en Excel (`.xlsx`) y otros en Access (`.mdb`), así que hay una transformación para cada formato y dos jobs que deciden cuál usar.
+
+```
+procesar_hospitales.kjb
+ ├─ listar_ficheros_hospital.ktr               →   lista de ficheros CNH_AAAA
+ ├─ procesar_fichero_hospital.kjb              (se ejecuta una vez por fichero)
+ │    ├─ centros_sanitarios_municipio.ktr      (.xlsx)  →  centros_sanitarios_AAAA.csv
+ │    └─ centros_sanitarios_municipio_mdb.ktr  (.mdb)   →  centros_sanitarios_AAAA.csv
+ └─ unir_centros_sanitarios.ktr                →   centros_sanitarios_todos.csv
+```
+
+### 6.1 `procesar_hospitales.kjb`
+
+![Job procesar hospitales](img/procesar_hospitales.png)
+
+1. **Listar ficheros:** ejecuta `listar_ficheros_hospital.ktr`.
+2. **Procesar cada fichero:** lanza `procesar_fichero_hospital.kjb` una vez por cada fila de la lista y le pasa `ANIO`, `EXTENSION` y `FICHERO`.
+3. **Unir:** al terminar ejecuta `unir_centros_sanitarios.ktr`.
+
+### 6.2 `listar_ficheros_hospital.ktr`
+
+1. **Buscar ficheros** en `Hospital_csv/` que cumplan el patrón `CNH_AAAA.xlsx` o `CNH_AAAA.mdb`.
+2. **Sacar el año** de los caracteres 5 a 8 del nombre.
+3. **Ordenar** por año y **pasar las filas al job** con `ANIO`, `EXTENSION` y `FICHERO`.
+
+### 6.3 `procesar_fichero_hospital.kjb`
+
+1. **Escribir en el log** qué fichero se procesa.
+2. **Comprobar la extensión:** si es `xlsx` ejecuta `centros_sanitarios_municipio.ktr`, si es `mdb` ejecuta `centros_sanitarios_municipio_mdb.ktr`, y si es otra cosa lo indica en el log y lo ignora.
+
+### 6.4 `centros_sanitarios_municipio.ktr` (Excel)
+
+![Flujo centros sanitarios xlsx](img/centros_sanitarios_xlsx.png)
+
+1. **Leer** dos hojas del Excel del año: `MUNICIPIOS` (todos los códigos de municipio) y `DIRECTORIO DE HOSPITALES` (columnas F a H).
+2. **Localizar el código del municipio:** según el año está en la columna H o en la F. Si H tiene 6 dígitos se usa H y, si no, F.
+3. **Contar hospitales** por municipio (*Agrupar por*, contar filas).
+4. **Cruzar** el recuento con la lista completa de municipios.
+5. **Quitar el último dígito:** el código del catálogo tiene 6 cifras (5 del INE y 1 de control) y se deja en las 5 del `Codigo_INE`.
+6. **Añadir `Periodo`** a partir de la variable `ANIO`, ordenar por municipio y **guardar** `centros_sanitarios_AAAA.csv`.
+
+### 6.5 `centros_sanitarios_municipio_mdb.ktr` (Access)
+
+![Flujo centros sanitarios mdb](img/centros_sanitarios_mdb.png)
+
+Hace lo mismo que la anterior, con tres diferencias:
+
+1. **Leer** las tablas `CH_CATALOGO` (hospitales) y `CH_MUNICIPIOS` de la base de datos Access.
+2. **Descartar hospitales cerrados** (`CERRADO = N`).
+3. **Rellenar con ceros a la izquierda** hasta 6 cifras, porque Access pierde el cero inicial de los códigos (por ejemplo, `1001` pasa a `001001`).
+
+### 6.6 `unir_centros_sanitarios.ktr`
+
+1. **Leer** todos los `centros_sanitarios_AAAA.csv` de `Results/`.
+2. **Ordenar** por municipio y año.
+3. **Guardar** `CodMun`, `Periodo` y `num_centros_sanitarios` en `centros_sanitarios_todos.csv`.
+
+---
+
+## 7. Viviendas por CCAA
+
+Dos transformaciones con el mismo flujo: una para el parque de viviendas y otra para las viviendas terminadas. La segunda la usa `vivienda_ccaa.ktr` ([apartado 2.2](#22-vivienda_ccaaktr)).
+
+```
+numero_vivienda_ccaa.ktr   →   numero_viviendas_ccaa.csv
+viviendas_terminadas.ktr   →   viviendas_terminadas.csv
+```
+
+### 7.1 `numero_vivienda_ccaa.ktr` y `viviendas_terminadas.ktr`
+
+![Flujo viviendas CCAA](img/viviendas_ccaa.png)
+
+1. **Leer el Excel:** hoja `Tabla 1` para el número de viviendas (2001-2025) y hoja `Tabla 3.2.` para las viviendas terminadas (1991-2025). Hay una fila por comunidad y una columna por año.
+2. **Corregir el nombre:** `Comunidad Valenciana` pasa a `Comunitat Valenciana`, como en la tabla de referencia.
+3. **Crear una clave de cruce:** en el Excel y en `referencia_ccaa.csv` se quitan todos los caracteres que no son letras (espacios, comas, barras…) y se pasa a minúsculas. Así el cruce no falla por cómo esté escrito el nombre.
+4. **Buscar el código** `CodCCAA` con esa clave.
+5. **Pivotar años a filas** (*Normalizar*): queda una fila por comunidad y año.
+6. **Guardar** `CodCCAA`, `Periodo` y `numero_viviendas` o `viviendas_terminadas`. El filtro de años 2017-2024 se aplica después, en `vivienda_ccaa.ktr`.
+
+---
+
+## 8. Tabla de hechos de vivienda (municipios)
+
+Junta todos los CSV municipales ya limpios en la tabla de hechos final y la carga en la base de datos.
+
+```
+unificar_fact_vivienda_municipio.ktr   →   fact_vivienda_municipio.csv  +  tabla fact_vivienda
+```
+
+### 8.1 `unificar_fact_vivienda_municipio.ktr`
+
+![Flujo fact vivienda](img/fact_vivienda.png)
+
+1. **Leer** los seis CSV de `processed_csv/`: `aspectos_sociales`, `aspectos_economicos`, `demografia`, `ipva`, `turismo-final` y `centros_sanitarios`.
+2. **Unir:** se parte de `aspectos_sociales` y se van añadiendo las demás fuentes con *Búsqueda en flujo de datos* por `cod_municipio` y `Periodo`. Algunas columnas se renombran por el camino, por ejemplo `Renta_medio_anual_por_hogar` → `renta_media_anual_hogar`, `Indice` → `indice_ipva` y `Total` → `pct_vivienda_turistica`.
+3. **Ordenar** por municipio y año.
+4. **Calcular indicadores de asequibilidad:**
+   - `esfuerzo` = alquiler mensual medio × 12 / renta media anual del hogar
+   - `esfuerzo_q1` = primer cuartil del alquiler × 12 / renta media anual del hogar
+   - `anios_renta_compra` = precio medio de la vivienda / renta media anual del hogar
+5. **Filtrar:** solo años 2017-2024, y se excluyen los 10 municipios con nulos en empleo, actividad, desempleo e infracciones (`22125`, `4102`, `8102`, `18021`, `8172`, `38028`, `41059`, `28113`, `28013` y `28014`).
+6. **Guardar** en `tablas-final/fact_vivienda_municipio.csv` y **cargar** en la tabla `fact_vivienda` (conexión `aiven-universidad`). En la carga algunas columnas cambian de nombre, por ejemplo `num_hogares` → `num_total_hogares`.
+
+---
+
+## 9. Carga de dimensiones
+
+Cuatro transformaciones que crean las tablas de dimensión del almacén de datos. Las tres territoriales salen de `referencia_territorial.csv`, que tiene una fila por municipio con su provincia y su comunidad.
+
+```
+cargar_dim_ccaa.ktr        →   tabla dim_ccaa
+cargar_dim_provincia.ktr   →   tabla dim_provincia
+cargar_dim_municipio.ktr   →   tabla dim_municipio
+cargar_fecha.ktr           →   tabla fecha
+```
+
+### 9.1 `cargar_dim_ccaa.ktr`
+
+![Flujo dim_ccaa](img/dim_ccaa.png)
+
+1. **Leer** `referencia_territorial.csv` y quedarse con `cod_ccaa` y `ccaa`.
+2. **Añadir el régimen fiscal con un script:** `regimen_foral` es verdadero para Navarra y País Vasco, y `regimen_comun` lo es para el resto.
+3. **Ordenar y quitar duplicados:** el fichero repite la comunidad en cada municipio y aquí queda una fila por comunidad.
+4. **Cargar** en `dim_ccaa`.
+
+### 9.2 `cargar_dim_provincia.ktr`
+
+1. **Leer** `referencia_territorial.csv` y quedarse con `cod_provincia`, `provincia` y `cod_ccaa` (clave hacia `dim_ccaa`).
+2. **Ordenar y quitar duplicados:** queda una fila por provincia.
+3. **Cargar** en `dim_provincia`.
+
+### 9.3 `cargar_dim_municipio.ktr`
+
+1. **Leer** `referencia_territorial.csv` y quedarse con `cod_municipio`, `municipio` y `cod_provincia` (clave hacia `dim_provincia`).
+2. **Cargar** en `dim_municipio`. No hace falta quitar duplicados porque ya hay una fila por municipio.
+
+### 9.4 `cargar_fecha.ktr`
+
+![Flujo fecha](img/fecha.png)
+
+1. **Generar los años:** 17 filas con una secuencia de 2010 a 2026 en el campo `periodo`.
+2. **Añadir indicadores con un script:** `covid` para 2019-2022 y `ley_vivienda` desde 2023.
+3. **Leer el tipo de interés** de `be1901.csv` (Banco de España). Un script saca el año de fechas como `ENE 2017` y el tipo medio de los préstamos hipotecarios para vivienda libre. El valor `_` significa sin dato.
+4. **Filtrar 2017-2024**, calcular la **media anual** (*Agrupar por* año) y **redondear** a 3 decimales.
+5. **Unir** los años con el interés (*Merge join*, `LEFT OUTER`). Los años fuera de 2017-2024 se quedan con `tipo_interes` vacío.
+6. **Cargar** `periodo`, `covid`, `ley_vivienda` y `tipo_interes` en `fecha`.
