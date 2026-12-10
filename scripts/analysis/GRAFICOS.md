@@ -40,7 +40,7 @@ python graficos.py <grafico> [opciones del gráfico] [territorios] [opciones de 
 
 ### Territorios
 
-Lo aceptan `serie`, `ranking`, `distribucion`, `dispersion`, `tijera`, `comprar-alquilar`, `zona-tensionada`, `mercado-alquiler`, `convergencia` y `ccaa`.
+Lo aceptan `serie`, `ranking`, `distribucion`, `dispersion`, `tijera`, `comprar-alquilar` y `zona-tensionada`.
 
 | Opción | Qué hace |
 |---|---|
@@ -68,19 +68,16 @@ Lo aceptan `serie`, `ranking`, `distribucion`, `dispersion`, `tijera`, `comprar-
 
 ## 3. Variables
 
-`python graficos.py lista` da la lista completa. Hay cinco familias:
+`python graficos.py lista` da la lista completa. Hay cuatro familias:
 
 | Familia | Ejemplos | Notas |
 |---|---|---|
 | **Anuales** | `esfuerzo_pct`, `precio_m2_vivienda`, `alquiler_mensual_medio`, `renta_media_anual_hogar`, `tasa_desempleo`, `poblacion`, `pct_vivienda_turistica` | Un valor por año. Se elige con `--anio`; por defecto, 2024 |
 | **Cambios entre dos años** | `crec_alquiler_2017_2024`, `crec_precio_m2_2021_2024`, `dif_esfuerzo_2017_2024_pp`, `brecha_alq_renta_2017_2024_pp` | `crec_` = crecimiento en %. `dif_` y `brecha_` = diferencia en puntos. No llevan `--anio`. En los mapas usan una escala divergente centrada en 0 |
 | **Comprar o alquilar (M2)** | `ca:cuota`, `ca:dif_cuota_alquiler`, `ca:esfuerzo_compra_pct`, `ca:anios_ahorro_entrada` | Anuales; llevan el prefijo `ca:` |
-| **Tabla de CCAA (M12)** | `ccaa:brecha_ipv_salario_pp`, `ccaa:ipv_base`, `ccaa:salario_medio`, `ccaa:acumulado` | Solo a nivel `ccaa`; llevan el prefijo `ccaa:` |
-| **Categóricas** | `perfil` (k-means, M7), `zona` (criterio de esfuerzo de zona tensionada, M4) | Solo a nivel municipio y solo en `mapa` |
+| **Categóricas** | `zona` (criterio de esfuerzo de zona tensionada, M4) | Solo a nivel municipio y solo en `mapa` |
 
 > **Ojo con provincias y CCAA:** los valores de provincia y de comunidad salen de agregar **solo los municipios analizados** de esa provincia o CCAA, no la provincia entera. Los mapas lo indican en el pie.
->
-> La excepción son las variables `ccaa:`, que vienen de la tabla de hechos por CCAA y sí son de toda la comunidad.
 
 ## 4. Gráficos
 
@@ -105,8 +102,6 @@ python graficos.py mapa --variable esfuerzo_pct --nivel municipio
 python graficos.py mapa --variable esfuerzo_pct --nivel provincia --anio 2019
 python graficos.py mapa --variable crec_alquiler_2017_2024 --nivel ccaa --etiquetas
 python graficos.py mapa --variable esfuerzo_pct --nivel municipio --zona Andalucia --etiquetas
-python graficos.py mapa --variable perfil --nivel municipio
-python graficos.py mapa --variable ccaa:brecha_ipv_salario_pp --nivel ccaa --etiquetas --cmap RdBu_r
 ```
 
 ### `serie` — evolución por años
@@ -120,7 +115,6 @@ python graficos.py mapa --variable ccaa:brecha_ipv_salario_pp --nivel ccaa --eti
 ```powershell
 python graficos.py serie --variable esfuerzo_pct --total --ccaa Madrid Cataluna Andalucia --marcas
 python graficos.py serie --variable alquiler_mensual_medio --municipios Madrid Barcelona Valencia --indice
-python graficos.py serie --variable ccaa:ipv_base --ccaa todas
 ```
 
 ### `ranking` — barras con los valores más altos y más bajos
@@ -152,13 +146,13 @@ python graficos.py distribucion --variable esfuerzo_pct --municipios Madrid Barc
 | `--x V`, `--y V` | **Obligatorias** |
 | `--nivel` | Por defecto, `municipio` |
 | `--anio` | Año de las variables anuales |
-| `--color ninguno\|perfil\|ccaa` | Cómo se colorean los puntos |
+| `--color ninguno\|ccaa` | Cómo se colorean los puntos |
 | `--etiquetar N` | Nombra los N puntos más alejados de la recta de regresión (6) |
 
 Los territorios que indiques se nombran siempre.
 
 ```powershell
-python graficos.py dispersion --x crec_alquiler_2017_2024 --y crec_poblacion_2017_2024 --color perfil
+python graficos.py dispersion --x crec_alquiler_2017_2024 --y crec_poblacion_2017_2024 --color ccaa
 python graficos.py dispersion --x precio_m2_vivienda --y renta_media_anual_hogar --anio 2024 --municipios Madrid
 ```
 

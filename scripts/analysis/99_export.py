@@ -3,8 +3,7 @@
 
 - Añade "generado" y "version" a cada archivo.
 - Construye meta.json (años, marcas, parámetros, tipo de interés, diccionario de variables, metodología)
-  y municipios.json (tabla de municipios). De M7 se exportan perfiles.json (si config.EXPORTAR_PERFILES)
-  y similares.json.
+  y municipios.json (tabla de municipios).
 - Escribe reports/memoria_metodologia.md con lo que la página de metodología no muestra
   (comprobaciones de los datos, huecos conocidos y notas), para la memoria del trabajo.
 - Valida cada archivo con un esquema (jsonschema), comprueba que no hay NaN/Infinity ni códigos de
@@ -21,9 +20,9 @@ from variables import VARIABLES
 
 ARCHIVOS_MODULOS = [
     "series_municipios", "agregados", "asequibilidad", "comprar_alquilar", "tijera", "zona_tensionada",
-    "correlaciones", "mercado_alquiler", "convergencia", "ccaa", "data_quality",
+    "correlaciones", "data_quality",
 ]
-EXPORTADOS = ARCHIVOS_MODULOS + ["similares"] + (["perfiles"] if config.EXPORTAR_PERFILES else [])
+EXPORTADOS = ARCHIVOS_MODULOS
 LIMITE_BYTES = 2 * 1024 * 1024
 
 METODOLOGIA = {
@@ -38,14 +37,6 @@ METODOLOGIA = {
                         "del hogar), ¿qué municipios lo habrían cumplido entre 2017 y 2024?"},
     "m05": {"titulo": "Relaciones entre variables", "archivo": "correlaciones.json",
             "pregunta": "¿Qué variables se mueven junto con el precio y el alquiler?"},
-    "m07": {"titulo": "Perfiles y municipios parecidos", "archivo": "perfiles.json, similares.json",
-            "pregunta": "¿Qué tipo de municipio es y a cuáles se parece?"},
-    "m09": {"titulo": "Dentro del mercado del alquiler", "archivo": "mercado_alquiler.json",
-            "pregunta": "¿Se encarece más el alquiler barato o el caro?"},
-    "m10": {"titulo": "Convergencia", "archivo": "convergencia.json",
-            "pregunta": "¿Los municipios baratos se han encarecido más rápido que los caros?"},
-    "m12": {"titulo": "Comunidades autónomas: construcción y población", "archivo": "ccaa.json",
-            "pregunta": "¿Cuántas personas nuevas hay por cada vivienda que se construye?"},
 }
 
 # --------------------------------------------------------------------------------------------
@@ -95,71 +86,11 @@ ESQUEMAS = {
         "pares": {"type": "object", "required": ["niveles", "cambios", "parciales"],
                   "additionalProperties": {"type": "array", "items": {
                       "type": "object", "required": ["x", "y", "n", "pearson", "mecanica"]}}}}),
-    "similares": esquema(["variables", "municipios"], {
-        "municipios": POR_MUN({"type": "array", "items": {"type": "object", "required": ["cod_municipio", "distancia"],
-                                                          "properties": {"cod_municipio": COD_MUN}}})}),
-    "perfiles": esquema(["k", "centroides", "asignacion", "silueta"], {
-        "centroides": {"type": "array", "minItems": 2, "items": {"type": "object",
-                                                                 "required": ["perfil", "nombre", "n", "valores_z"]}},
-        "asignacion": POR_MUN({"type": "object", "required": ["perfil", "z"]})}),
-    "mercado_alquiler": esquema(["resumen", "municipios"], {"municipios": POR_MUN(OBJ)}),
-    "convergencia": esquema(["alquiler", "precio_m2"]),
-    "ccaa": esquema(["anios", "ccaa", "referencia_personas_hogar"], {
-        "ccaa": {"type": "object", "propertyNames": {"pattern": r"^\d{2}$"}, "minProperties": 19},
-        "referencia_personas_hogar": SERIE}),
     "data_quality": esquema(["resumen", "comprobaciones", "municipios"]),
 }
 
 
 # --------------------------------------------------------------------------------------------
-def construir_similares(perfiles):
-    return {
-        "anio": perfiles["anio"], "n": config.N_SIMILARES, "variables": perfiles["variables"],
-        "etiquetas": perfiles["etiquetas"],
-        "metodo": f"Los {config.N_SIMILARES} municipios más cercanos (distancia euclídea) en el espacio de las "
-                  f"{len(perfiles['variables'])} variables estandarizadas (z) de {perfiles['anio']}. Los nulos se "
-                  "imputan con la mediana de la CCAA (la nacional si la CCAA no tiene otro dato).",
-        "imputados": {c: a["variables_imputadas"] for c, a in perfiles["asignacion"].items() if a["imputado"]},
-        "municipios": perfiles["similares"],
-    }
-
-
-def nombres_perfiles(perfiles):
-    """{perfil: nombre}; si falta un nombre en config.NOMBRES_PERFILES se usa "Perfil N" y se avisa."""
-    out = {}
-    for c in perfiles["centroides"]:
-        nombre = config.NOMBRES_PERFILES.get(c["perfil"])
-        if not nombre:
-            print(f"  AVISO: el perfil {c['perfil']} no tiene nombre en config.NOMBRES_PERFILES")
-        out[str(c["perfil"])] = nombre or f"Perfil {c['perfil']}"
-    sobran = set(config.NOMBRES_PERFILES) - {c["perfil"] for c in perfiles["centroides"]}
-    if sobran:
-        print(f"  AVISO: config.NOMBRES_PERFILES tiene nombres para perfiles que ya no existen: {sorted(sobran)}")
-    return out
-
-
-def construir_perfiles(perfiles):
-    """Versión para la web: sin la matriz del dendrograma ni los similares (van en similares.json)."""
-    nombres = nombres_perfiles(perfiles)
-    elegido = next(x for x in perfiles["seleccion_k"] if x["k"] == perfiles["k"])
-    return {
-        "anio": perfiles["anio"], "k": perfiles["k"], "variables": perfiles["variables"],
-        "etiquetas": perfiles["etiquetas"], "estandarizacion": perfiles["estandarizacion"],
-        "seleccion_k": perfiles["seleccion_k"], "criterio_k": perfiles["criterio_k"],
-        "silueta": elegido["silueta"], "estabilidad_ari": elegido["estabilidad_ari"],
-        "ari_kmeans_jerarquico": perfiles["ari_kmeans_jerarquico"],
-        # los miembros de cada perfil salen de la asignación; z con 2 decimales (basta para el gráfico)
-        "centroides": [{**{k: v for k, v in c.items() if k != "municipios"}, "nombre": nombres[str(c["perfil"])]}
-                       for c in perfiles["centroides"]],
-        "asignacion": {cod: {"perfil": a["perfil"], "z": {v: utils.r(z, 2) for v, z in a["z"].items()},
-                             **({"variables_imputadas": a["variables_imputadas"]} if a["imputado"] else {})}
-                       for cod, a in perfiles["asignacion"].items()},
-        "metodo": f"k-means con k = {perfiles['k']} sobre {len(perfiles['variables'])} variables de {perfiles['anio']} "
-                  f"estandarizadas (z: desviaciones típicas respecto a la media de los 102 municipios). "
-                  f"k elegido por {perfiles['criterio_k']}. Perfiles numerados por precio por m² medio (1 = el más caro).",
-    }
-
-
 def escribir_memoria(meta, calidad):
     """Lo que la página de metodología ya no muestra, para la memoria del trabajo."""
     r = calidad["resumen"]
@@ -179,7 +110,7 @@ def escribir_memoria(meta, calidad):
     utils.escribir_informe("memoria_metodologia", L)
 
 
-def construir_meta(fecha, calidad, perfiles):
+def construir_meta(fecha, calidad):
     refs_ruta = config.RESULTS / "_referencias.json"
     refs = json.loads(refs_ruta.read_text(encoding="utf-8")) if refs_ruta.exists() else {}
     return {
@@ -199,7 +130,6 @@ def construir_meta(fecha, calidad, perfiles):
             "superficie_tipo_m2": config.SUPERFICIE_TIPO_M2, "tasa_ahorro": config.TASA_AHORRO,
             "umbral_esfuerzo_ley": config.UMBRAL_ESFUERZO_LEY,
             "incluir_suministros": config.INCLUIR_SUMINISTROS, "ventana_5_anios": list(config.VENTANA_5_ANIOS),
-            "n_similares": config.N_SIMILARES,
         },
         "tipo_interes": {str(int(a)): utils.r(t, 3) for a, t in zip(fecha["periodo"], fecha["tipo_interes"])
                          if a in config.ANIOS},
@@ -219,11 +149,10 @@ def construir_meta(fecha, calidad, perfiles):
         "referencias": refs,
         "notas": calidad["notas"],
         "fuentes": config.FUENTES,
-        "perfiles": nombres_perfiles(perfiles) if config.EXPORTAR_PERFILES else {},
     }
 
 
-def construir_municipios(perfiles=None):
+def construir_municipios():
     mun = utils.municipios()
     dim_prov = utils.leer_parquet(config.CLEAN, "dim_provincia").set_index("cod_provincia")
     dim_ccaa = utils.leer_parquet(config.CLEAN, "dim_ccaa").set_index("cod_ccaa")
@@ -233,8 +162,6 @@ def construir_municipios(perfiles=None):
             **{k: f[k] for k in ("cod_municipio", "municipio", "cod_provincia", "provincia", "cod_ccaa", "ccaa")},
             "regimen_foral": bool(f["regimen_foral"]), "lat": utils.r(f["lat"], 5), "lon": utils.r(f["lon"], 5),
         }
-        if perfiles is not None:
-            out[f["cod_municipio"]]["perfil"] = perfiles["asignacion"][f["cod_municipio"]]["perfil"]
     n_prov = mun.groupby("cod_provincia").size()
     n_ccaa = mun.groupby("cod_ccaa").size()
     # Todas las provincias (también las que no tienen ningún municipio analizado: n_municipios = 0)
@@ -264,17 +191,13 @@ def codigos_mal_formados(obj, prohibidos, ruta="$"):
 def main():
     print("== 99_export ==")
     config.WEB_DATA.mkdir(parents=True, exist_ok=True)
-    resultados = {n: utils.leer_resultado(n) for n in ARCHIVOS_MODULOS + ["perfiles"]}
+    resultados = {n: utils.leer_resultado(n) for n in ARCHIVOS_MODULOS}
     fecha = utils.fecha()
-    resultados["meta"] = construir_meta(fecha, resultados["data_quality"], resultados["perfiles"])
-    resultados["municipios"] = construir_municipios(resultados["perfiles"] if config.EXPORTAR_PERFILES else None)
-    resultados["similares"] = construir_similares(resultados["perfiles"])
-    if config.EXPORTAR_PERFILES:
-        resultados["perfiles"] = construir_perfiles(resultados["perfiles"])
+    resultados["meta"] = construir_meta(fecha, resultados["data_quality"])
+    resultados["municipios"] = construir_municipios()
     escribir_memoria(resultados["meta"], resultados["data_quality"])
-    obsoleto = config.WEB_DATA / "perfiles.json"
-    if not config.EXPORTAR_PERFILES and obsoleto.exists():
-        obsoleto.unlink()
+    for obsoleto in ("perfiles", "similares", "mercado_alquiler", "convergencia", "ccaa"):
+        (config.WEB_DATA / f"{obsoleto}.json").unlink(missing_ok=True)   # de los módulos retirados
 
     cods = utils.municipios()["cod_municipio"]
     prohibidos = {str(int(c)) for c in cods if c.startswith("0")}

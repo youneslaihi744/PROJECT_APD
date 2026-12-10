@@ -1,7 +1,7 @@
 """
 run_all.py — Ejecuta todo el análisis en orden:  python run_all.py
 
-00_extract -> 01_clean -> 02_base_metrics -> módulos (M1-M5, M7, M9, M10, M12) -> 99_export
+00_extract -> 01_clean -> 02_base_metrics -> módulos (M1-M5) -> 99_export
 Cada paso se ejecuta en un proceso aparte; si uno falla, se detiene.
 """
 import subprocess

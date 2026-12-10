@@ -88,24 +88,6 @@ UMBRAL_ESFUERZO_LEY = 0.30
 INCLUIR_SUMINISTROS = False        # el criterio de esfuerzo se calcula sin suministros (cota inferior)
 
 # ---------------------------------------------------------------------------
-# Clustering (M7)
-# ---------------------------------------------------------------------------
-K_RANGO = range(3, 8)
-SEMILLA = 42
-N_REMUESTREOS_ESTABILIDAD = 30     # remuestreos (80 %) para medir estabilidad
-FRACCION_REMUESTREO = 0.80
-UMBRAL_ESTABILIDAD_ARI = 0.75      # k candidato solo si su ARI medio supera esto
-N_SIMILARES = 5
-# Los perfiles se numeran por precio/m² medio (1 = el más caro). Si al volver a ejecutar cambia k o el
-# contenido de los grupos, revisad los nombres con reports/m07_perfiles.md (99_export avisa si faltan).
-NOMBRES_PERFILES: dict[int, str] = {
-    1 : "Grandes áreas metropolitanas ricas",
-    2 : "Costa mediterránea y turística en ebullición",
-    3 : "Ciudades medias del interior, sur y noroeste"
-}
-EXPORTAR_PERFILES = True       # perfiles.json y perfil en municipios.json
-
-# ---------------------------------------------------------------------------
 # Fuentes de los datos (se muestran en la página de metodología)
 # ---------------------------------------------------------------------------
 FUENTES = [
@@ -312,26 +294,6 @@ DERIVADAS_DE = {
 }
 
 # ---------------------------------------------------------------------------
-# M7. Variables de perfiles
-# ---------------------------------------------------------------------------
-PERFILES_VARIABLES = [
-    "log_precio_m2", "log_alquiler_m2", "log_renta", "crec_alquiler_2017_2024",
-    "crec_poblacion_2017_2024", "pct_vivienda_turistica",
-    "porcentaje_poblacion_extranjera", "tasa_desempleo", "pct_hogares_unipersonales",
-]
-
-# ---------------------------------------------------------------------------
-# M9-M10
-# ---------------------------------------------------------------------------
-CONVERGENCIA_VARIABLES = {"alquiler": "alquiler_mensual_medio", "precio_m2": "precio_m2_vivienda"}
-
-# ---------------------------------------------------------------------------
-# M12. CCAA
-# ---------------------------------------------------------------------------
-VENTANA_SALDO = (2021, 2024)
-ANIO_BASE_CCAA = 2010
-
-# ---------------------------------------------------------------------------
 # Referencias ya observadas (SPECS sección 6) — se comprueban automáticamente
 # ---------------------------------------------------------------------------
 REFERENCIAS = {
@@ -343,14 +305,6 @@ REFERENCIAS = {
     "m05_turisticas_nivel": {"valor": 0.33, "tolerancia": 0.01},
     "m05_turisticas_variacion": {"valor": 0.13, "tolerancia": 0.01},
     "m05_parcial_alquiler_centros_hab": {"valor": -0.22, "tolerancia": 0.01},
-    "m09_mediana_crec_q1": {"valor": 34, "tolerancia": 0.5},
-    "m09_mediana_crec_q3": {"valor": 33, "tolerancia": 0.5},
-    "m09_q1_crece_mas": {"valor": 54, "n": 97, "tolerancia": 0},
-    "m10_convergencia_alquiler": {"valor": 0.02, "tolerancia": 0.01},
-    "m12_personas_hogar_2024": {"valor": 2.54, "tolerancia": 0.005},
-    "m12_acumulado_madrid": {"valor": 6.2, "tolerancia": 0.05},
-    "m12_acumulado_asturias": {"valor": 5.3, "tolerancia": 0.05},
-    "m12_acumulado_andalucia": {"valor": 3.7, "tolerancia": 0.05},
 }
 MUNICIPIOS_REVISION = ["28079", "49275", "46250"]   # Madrid, Zamora, Valencia
 

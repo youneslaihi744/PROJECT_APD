@@ -60,7 +60,6 @@ VECINOS = {"620", "250", "020", "504", "012"}   # Portugal, Francia, Andorra, Ma
 
 PALETA = ["#2166ac", "#d6604d", "#1b7837", "#762a83", "#e08214", "#35978f", "#8c510a", "#c51b7d",
           "#4d4d4d", "#9970ab"]
-COLOR_PERFIL = {1: "#2166ac", 2: "#e08214", 3: "#1b7837", 4: "#762a83", 5: "#c51b7d", 6: "#35978f", 7: "#8c510a"}
 GRIS_SIN_DATO = "#e3e3e3"
 MAR = "#f4f8fb"
 TIERRA_VECINA = "#ececec"
@@ -72,20 +71,8 @@ plt.rcParams.update({
     "xtick.color": "#444444", "ytick.color": "#444444", "axes.labelcolor": "#333333",
 })
 
-# Variables propias de la tabla de CCAA (ccaa.json) y del módulo comprar/alquilar (comprar_alquilar.json)
+# Variables propias del módulo comprar/alquilar (comprar_alquilar.json)
 #   clave: (etiqueta, unidad, decimales, mayor_es_peor, tipo)
-CCAA_VARS = {
-    "indice_ipv": ("Índice de precios de vivienda (IPV)", "índice", 1, True, "serie"),
-    "salario_medio": ("Salario medio anual", "€", 0, False, "serie"),
-    "viviendas_terminadas": ("Viviendas libres terminadas", "viviendas", 0, False, "serie"),
-    "saldo_total": ("Saldo migratorio", "personas", 0, None, "serie"),
-    "ratio_saldo_viviendas": ("Personas nuevas por vivienda terminada", "personas/vivienda", 2, True, "serie"),
-    "ipv_base": ("IPV (año base = 100)", "índice", 1, True, "indice"),
-    "salario_base": ("Salario medio (año base = 100)", "índice", 1, False, "indice"),
-    "brecha_ipv_salario_pp": ("Brecha IPV − salario (año base = 100)", "puntos", 1, True, "brecha"),
-    "acumulado": ("Personas nuevas por vivienda terminada (acumulado 2021-2024)", "personas/vivienda", 2, True,
-                  "acumulado"),
-}
 CA_VARS = {
     "precio_vivienda_tipo": ("Precio de una vivienda de 80 m²", "€", 0, True),
     "alquiler_mes": ("Alquiler mensual de una vivienda de 80 m²", "€/mes", 0, True),
@@ -226,16 +213,6 @@ def sufijo(us, maximo: int = 6) -> str:
 def info(var: str) -> dict:
     """Metadatos de una variable: etiqueta, unidad, decimales, de dónde se lee y en qué niveles existe."""
     todos = {"municipio", "provincia", "ccaa", "total"}
-    if var.startswith("ccaa:"):
-        k = var[5:]
-        if k not in CCAA_VARS:
-            salir(f"'{var}' no existe. Variables de CCAA: {', '.join('ccaa:' + x for x in CCAA_VARS)}")
-        et, u, dec, peor, tipo = CCAA_VARS[k]
-        if tipo == "indice" or tipo == "brecha":
-            et = et.replace("año base", str(J("ccaa")["anio_base_indices"]))
-        return dict(var=var, fuente="ccaa", clave=k, etiqueta=et, unidad=u, dec=dec, peor=peor,
-                    anual=tipo != "acumulado", divergente=tipo == "brecha", categorica=False,
-                    niveles={"ccaa"}, anios=J("ccaa")["anios"])
     if var.startswith("ca:"):
         k = var[3:]
         if k not in CA_VARS:
@@ -243,10 +220,6 @@ def info(var: str) -> dict:
         et, u, dec, peor = CA_VARS[k]
         return dict(var=var, fuente="ca", clave=k, etiqueta=et, unidad=u, dec=dec, peor=peor, anual=True,
                     divergente=k == "dif_cuota_alquiler", categorica=False, niveles=todos, anios=config.ANIOS)
-    if var == "perfil":
-        return dict(var=var, fuente="perfil", clave=var, etiqueta="Perfil de municipio (k-means)", unidad="",
-                    dec=0, peor=None, anual=False, divergente=False, categorica=True, niveles={"municipio"},
-                    anios=config.ANIOS)
     if var == "zona":
         return dict(var=var, fuente="zona", clave=var, etiqueta="Simulación de zona tensionada (criterio de esfuerzo)",
                     unidad="", dec=0, peor=None, anual=True, divergente=False, categorica=True,
@@ -293,18 +266,6 @@ def serie(var: str, nivel: str, cod: str) -> dict[int, float]:
                 d = ca["agregados"]["total"][i["clave"]]
             else:
                 d = ca["agregados"][PLURAL[nivel]][cod][i["clave"]]
-        elif i["fuente"] == "ccaa":
-            u = J("ccaa")["ccaa"][cod]
-            base = J("ccaa")["anio_base_indices"]
-            k = i["clave"]
-            if k in u["series"]:
-                d = u["series"][k]
-            elif k == "ipv_base":
-                d = u[f"indices_base_{base}"]["indice_ipv"]
-            elif k == "salario_base":
-                d = u[f"indices_base_{base}"]["salario_medio"]
-            elif k == "brecha_ipv_salario_pp":
-                d = u["brecha_ipv_salario_pp"]
         elif i["fuente"] == "zona":
             d = {a: x["cumple_a"] for a, x in J("zona_tensionada")["por_anio"][cod].items()}
         else:
@@ -330,21 +291,7 @@ def valores(var: str, nivel: str, anio: int | None = None) -> dict[str, object]:
             return {c: cam.get(c, {}).get(var) for c in cods}
         ag = J("agregados")[PLURAL[nivel]]
         return {c: ag.get(c, {}).get("cambios", {}).get(var) for c in cods}
-    if i["fuente"] == "ccaa":                           # acumulado
-        out = {}
-        for c in cods:
-            u = J("ccaa")["ccaa"].get(c, {})
-            k = next((x for x in u if x.startswith("acumulado_")), None)
-            out[c] = u[k]["ratio"] if k else None
-        return out
-    if i["fuente"] == "perfil":
-        asig = J("perfiles")["asignacion"]
-        return {c: asig.get(c, {}).get("perfil") for c in cods}
     salir(f"no sé calcular '{var}' a nivel {nivel}")
-
-
-def nombres_perfiles() -> dict[int, str]:
-    return {c["perfil"]: c.get("nombre") or f"Perfil {c['perfil']}" for c in J("perfiles")["centroides"]}
 
 
 def texto_anio(i: dict, anio) -> str:
@@ -680,14 +627,10 @@ def g_mapa(a):
     ax.set_yticks([])
     paises_vecinos(ax)
 
-    # Colores: categóricos (perfil, zona) o continuos
+    # Colores: categóricos (zona) o continuos
     leyenda = []
     if i["categorica"]:
-        if i["var"] == "perfil":
-            nps = nombres_perfiles()
-            cats = {p: (f"{p} · {n}", COLOR_PERFIL.get(p, "#777777")) for p, n in sorted(nps.items())}
-        else:
-            cats = CATEGORIAS_ZONA
+        cats = CATEGORIAS_ZONA
 
         def color(v):
             return cats[v][1]
@@ -781,8 +724,6 @@ def g_mapa(a):
     # Etiquetas de valor (con nombre si hay zoom o --etiquetas todo)
     if a.etiquetas:
         def texto(v):
-            if i["var"] == "perfil":
-                return str(v)
             if i["var"] == "zona":
                 return "sí" if v is True else "no"
             return fmt(v, i["dec"])
@@ -826,8 +767,7 @@ def g_serie(a):
     i = info(a.variable)
     if not i["anual"]:
         salir(f"'{a.variable}' no tiene evolución por años (es un cambio entre dos años): usa 'mapa' o 'ranking'")
-    defecto = [("ccaa", c) for c in sorted(nombres("ccaa"))] if i["fuente"] == "ccaa" else [("total", "ES")]
-    us = unidades_de(a, defecto)
+    us = unidades_de(a, [("total", "ES")])
     fig, ax = figura(a, 9.5, 5.5)
     n = len(us)
     for k, (nivel, cod) in enumerate(us):
@@ -856,7 +796,7 @@ def g_serie(a):
     if n > 12:
         ax.legend(fontsize=7.5, ncol=2, loc="upper left", bbox_to_anchor=(1.01, 1))
     nota = "Provincias, CCAA y total: agregado de los municipios analizados." if any(
-        u[0] in ("provincia", "ccaa", "total") for u in us) and i["fuente"] != "ccaa" else None
+        u[0] in ("provincia", "ccaa", "total") for u in us) else None
     titular(fig, a, i["etiqueta"] + (" (índice)" if a.indice else ""),
             f"{i['anios'][0]}-{i['anios'][-1]}", nota)
     guardar(fig, a, f"serie_{a.variable}" + ("_indice" if a.indice else "") + sufijo(us))
@@ -961,13 +901,7 @@ def g_dispersion(a):
     X = np.array([vx[c] for c in cods], float)
     Y = np.array([vy[c] for c in cods], float)
     fig, ax = figura(a, 8.5, 6.5)
-    if a.color == "perfil" and nivel == "municipio":
-        per = valores("perfil", "municipio")
-        cols = [COLOR_PERFIL.get(per.get(c), "#777777") for c in cods]
-        nps = nombres_perfiles()
-        ax.legend(handles=[Patch(color=COLOR_PERFIL[p], label=f"{p} · {n}") for p, n in nps.items()],
-                  fontsize=8, loc="best")
-    elif a.color == "ccaa" and nivel == "municipio":
+    if a.color == "ccaa" and nivel == "municipio":
         mm = J("municipios")["municipios"]
         lista = sorted({mm[c]["cod_ccaa"] for c in cods})
         cm = plt.get_cmap("tab20")
@@ -1229,230 +1163,6 @@ def g_zona_tensionada(a):
 
 
 # =========================================================================================
-# 10. Perfiles de municipio (M7)
-# =========================================================================================
-def g_perfiles(a):
-    pf = J("perfiles")
-    if a.vista == "seleccion":
-        sel = pf["seleccion_k"]
-        ks = [s["k"] for s in sel]
-        fig, ax = figura(a, 7.5, 4.6)
-        ax.plot(ks, [s["silueta"] for s in sel], marker="o", lw=2, color="#2166ac", label="Silueta media")
-        ax.plot(ks, [s["estabilidad_ari"] for s in sel], marker="s", lw=2, color="#e08214",
-                label="Estabilidad (ARI medio)")
-        ax.axhline(config.UMBRAL_ESTABILIDAD_ARI, color="#e08214", lw=0.8, ls="--")
-        ax.axvline(pf["k"], color="#555555", lw=0.8, ls=":")
-        ax.text(pf["k"], ax.get_ylim()[1], f" k elegido = {pf['k']}", va="top", fontsize=8.5)
-        ax.set_xticks(ks)
-        ax.set_xlabel("Número de perfiles (k)")
-        ax.legend(fontsize=8.5)
-        titular(fig, a, "Elección del número de perfiles", pf["criterio_k"])
-        guardar(fig, a, "perfiles_seleccion_k")
-        return
-    vs = pf["variables"]
-    cen = pf["centroides"]
-    M = np.array([[c["valores_z"].get(v, np.nan) for v in vs] for c in cen], float)
-    fig, ax = figura(a, 12, 1.2 * len(cen) + 3.2)
-    lim = max(1.0, float(np.nanmax(np.abs(M))))
-    im = ax.imshow(M, cmap="RdBu_r", vmin=-lim, vmax=lim, aspect="auto")
-    for i_ in range(M.shape[0]):
-        for j_ in range(M.shape[1]):
-            ax.text(j_, i_, fmt(M[i_, j_], 2), ha="center", va="center", fontsize=8.5,
-                    color="white" if abs(M[i_, j_]) > lim * 0.6 else "#222222")
-    ax.set_xticks(range(len(vs)))
-    ax.set_xticklabels([corto(pf["etiquetas"].get(v, v), 20) for v in vs], rotation=35, ha="right", fontsize=8.3)
-    ax.set_yticks(range(len(cen)))
-    ax.set_yticklabels([f"{c['perfil']} · {corto(c.get('nombre') or '', 32)}\n(n = {c['n']})" for c in cen],
-                       fontsize=8.8)
-    for t, c in zip(ax.get_yticklabels(), cen):
-        t.set_color(COLOR_PERFIL.get(c["perfil"], "#333333"))
-    ax.grid(False)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    cb = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.01)
-    cb.set_label("desviaciones típicas respecto a la media (z)", fontsize=8.5)
-    cb.outline.set_visible(False)
-    titular(fig, a, "Perfiles de municipio (k-means)",
-            f"Centro de cada perfil en {pf['anio']}: rojo = por encima de la media, azul = por debajo · "
-            f"silueta {fmt(next(s['silueta'] for s in pf['seleccion_k'] if s['k'] == pf['k']), 2)}",
-            "Para verlos en el mapa: python graficos.py mapa --variable perfil --nivel municipio")
-    guardar(fig, a, "perfiles_centroides")
-
-
-# =========================================================================================
-# 11. Mercado del alquiler: barato (Q1) frente a caro (Q3) (M9)
-# =========================================================================================
-def g_mercado_alquiler(a):
-    ma = J("mercado_alquiler")
-    v = a.ventana
-    mun = ma["municipios"]
-    cods = [c for c in mun if es_num(mun[c].get(f"crec_q1_{v}")) and es_num(mun[c].get(f"crec_q3_{v}"))]
-    X = np.array([mun[c][f"crec_q1_{v}"] for c in cods])
-    Y = np.array([mun[c][f"crec_q3_{v}"] for c in cods])
-    fig, (ax1, ax2) = figura(a, 13, 5.6, 1, 2, gridspec_kw={"width_ratios": [1.15, 1]})
-    q1 = X > Y
-    ax1.scatter(X[q1], Y[q1], s=32, color="#d6604d", edgecolors="white", lw=0.5,
-                label=f"El barato (Q1) sube más ({q1.sum()})")
-    ax1.scatter(X[~q1], Y[~q1], s=32, color="#2166ac", edgecolors="white", lw=0.5,
-                label=f"El caro (Q3) sube más ({(~q1).sum()})")
-    lo, hi = min(X.min(), Y.min()) - 2, max(X.max(), Y.max()) + 2
-    ax1.plot([lo, hi], [lo, hi], color="#555555", lw=0.9, ls="--")
-    ax1.set_xlim(lo, hi)
-    ax1.set_ylim(lo, hi)
-    ax1.set_aspect("equal")
-    destacar = {c for nv, c in unidades_de(a) if nv == "municipio"}
-    marcar = {cods[k] for k in np.argsort(np.abs(X - Y))[::-1][:a.etiquetar]} | destacar
-    a_, b_ = v.split("_")
-    ax1.set_xlabel(f"Crecimiento del alquiler barato (Q1) {a_}-{b_} (%)")
-    ax1.set_ylabel(f"Crecimiento del alquiler caro (Q3) {a_}-{b_} (%)")
-    ax1.set_title("Cada punto es un municipio")
-    ax1.legend(fontsize=8.3, loc="upper left")
-    anios = config.ANIOS
-    med = ma["resumen"]["mediana_ratio_q3_q1"]
-    ax2.plot(anios, [med.get(str(x)) for x in anios], lw=2.6, color="#222222", marker="o", label="Mediana")
-    for k, c in enumerate(sorted(destacar)):
-        s = mun.get(c, {}).get("ratio_q3_q1", {})
-        ys = [s.get(str(x)) if es_num(s.get(str(x))) else np.nan for x in anios]
-        col = PALETA[k % len(PALETA)]
-        ax2.plot(anios, ys, lw=1.6, color=col, marker="o", ms=3)
-        etiqueta_final(ax2, anios, ys, nombre_unidad("municipio", c), col)
-    eje_anios(ax2, anios)
-    ax2.set_xlim(anios[0] - 0.3, anios[-1] + 1.6)
-    ax2.set_ylabel("Q3 ÷ Q1")
-    ax2.yaxis.set_major_formatter(formateador())
-    ax2.set_title("Distancia entre el alquiler caro y el barato")
-    ax2.legend(fontsize=8.5, loc="upper left")
-    etiquetar(ax1, [(X[k], Y[k], nombre_unidad("municipio", c)) for k, c in enumerate(cods) if c in marcar])
-    titular(fig, a, "¿Se encarece más el alquiler barato o el caro?",
-            f"{len(cods)} municipios con cuartiles · mediana del crecimiento: Q1 {fmt(np.median(X), 1)} %, "
-            f"Q3 {fmt(np.median(Y), 1)} %", ma.get("aviso"))
-    guardar(fig, a, f"mercado_alquiler_{v}")
-
-
-# =========================================================================================
-# 12. Convergencia (M10)
-# =========================================================================================
-def g_convergencia(a):
-    cv = J("convergencia")
-    claves = ["alquiler", "precio_m2"] if a.variable == "ambas" else [a.variable]
-    fig, axes = figura(a, 6.2 * len(claves) + 0.5, 5.4, 1, len(claves), squeeze=False)
-    unidades = {"alquiler": "€/mes", "precio_m2": "€/m²"}
-    destacar = {c for nv, c in unidades_de(a) if nv == "municipio"}
-    pendientes = []
-    for ax, k in zip(axes.flat, claves):
-        d = cv[k]
-        pts = d["puntos"]
-        cods = [c for c in pts if es_num(pts[c]["nivel_inicial"]) and es_num(pts[c]["crec"])]
-        X = np.array([pts[c]["nivel_inicial"] for c in cods], float)
-        Y = np.array([pts[c]["crec"] for c in cods], float)
-        ax.scatter(X, Y, s=30, color="#4c78a8", edgecolors="white", lw=0.5, zorder=3)
-        xs = np.geomspace(X.min(), X.max(), 60)
-        ax.plot(xs, d["ordenada"] + d["pendiente"] * np.log(xs), color="#c0392b", lw=1.4, ls="--", zorder=2)
-        ax.set_xscale("log")
-        ax.xaxis.set_major_locator(LogLocator(base=10, subs=(1, 2, 3, 5, 7)))
-        ax.xaxis.set_major_formatter(formateador(0))
-        ax.xaxis.set_minor_formatter(FuncFormatter(lambda *_: ""))
-        res = np.abs(Y - (d["ordenada"] + d["pendiente"] * np.log(X)))
-        marcar = {cods[j] for j in np.argsort(res)[::-1][:a.etiquetar]} | destacar
-        etq = VARIABLES[d["variable"]]["etiqueta"]
-        ax.set_xlabel(f"{etq} en {cv['anios'][0]} ({unidades.get(k, '')}, escala log)")
-        ax.set_ylabel(f"Crecimiento {cv['anios'][0]}-{cv['anios'][-1]} (%)")
-        ax.set_title(f"{etq}: r = {fmt(d['pearson']['r'], 2)} ({d['lectura']})", fontsize=10)
-        pendientes.append((ax, [(X[j], Y[j], nombre_unidad("municipio", c)) for j, c in enumerate(cods) if c in marcar]))
-    for ax, items in pendientes:
-        etiquetar(ax, items)
-    titular(fig, a, "¿Se han encarecido más rápido los municipios baratos?",
-            "Pendiente negativa = convergencia (los baratos suben más); positiva = divergencia")
-    guardar(fig, a, f"convergencia_{a.variable}")
-
-
-# =========================================================================================
-# 13. Comunidades autónomas (M12)
-# =========================================================================================
-def g_ccaa(a):
-    cc = J("ccaa")
-    datos = cc["ccaa"]
-    anios = cc["anios"]
-    base = cc["anio_base_indices"]
-    if a.vista == "acumulado":
-        k_ac = next(k for k in next(iter(datos.values())) if k.startswith("acumulado_"))
-        filas = sorted(datos.items(), key=lambda kv: (kv[1][k_ac]["ratio"] is None, kv[1][k_ac]["ratio"] or 0))
-        fig, ax = figura(a, 9, 6.5)
-        ys = np.arange(len(filas))
-        ref = cc["referencia_personas_hogar"].get(str(anios[-1]))
-        for y, (c, u) in zip(ys, filas):
-            r = u[k_ac]["ratio"]
-            if r is None:
-                ax.text(0.05, y, f"saldo ≤ 0 ({fmt(u[k_ac]['saldo_total'], 0)} personas)", va="center", fontsize=8,
-                        color="#777777")
-                continue
-            ax.barh(y, r, color="#c0392b" if ref and r > ref else "#4c78a8", height=0.7)
-            ax.text(r, y, f" {fmt(r, 2)}", va="center", fontsize=8)
-        ax.set_yticks(ys)
-        ax.set_yticklabels([bonito(u["nombre"]) for _, u in filas], fontsize=8.8)
-        if ref:
-            ax.axvline(ref, color="#222222", lw=1, ls="--")
-            ax.text(ref, len(filas) - 0.4, f" personas por hogar ({fmt(ref, 2)})", fontsize=8.3, va="bottom")
-        ax.grid(axis="y", visible=False)
-        ax.set_xlabel("Personas nuevas (saldo migratorio) por vivienda terminada")
-        ax.margins(x=0.1)
-        a0, a1 = k_ac.split("_")[1:3]
-        titular(fig, a, "¿Cuántas personas nuevas llegan por cada vivienda que se termina?",
-                f"Acumulado {a0}-{a1}: Σ saldo migratorio ÷ Σ viviendas terminadas. Rojo: por encima de las "
-                "personas por hogar (llegan más personas de las que caben en lo construido).")
-        guardar(fig, a, "ccaa_acumulado")
-        return
-    if a.vista == "brecha":
-        anio = a.anio or anios[-1]
-        filas = sorted([(c, u["brecha_ipv_salario_pp"].get(str(anio))) for c, u in datos.items()],
-                       key=lambda kv: (kv[1] is None, kv[1] if es_num(kv[1]) else 0))
-        fig, ax = figura(a, 9, 6.5)
-        ys = np.arange(len(filas))
-        for y, (c, v) in zip(ys, filas):
-            if not es_num(v):
-                ax.text(0.3, y, "sin salario", va="center", fontsize=8, color="#777777")
-                continue
-            ax.barh(y, v, color="#c0392b" if v > 0 else "#2166ac", height=0.7)
-            ax.text(v, y, f" {fmt(v, 1)}" if v >= 0 else f"{fmt(v, 1)} ", va="center",
-                    ha="left" if v >= 0 else "right", fontsize=8)
-        ax.axvline(0, color="#333333", lw=0.8)
-        ax.set_yticks(ys)
-        ax.set_yticklabels([nombre_unidad("ccaa", c) for c, _ in filas], fontsize=8.8)
-        ax.grid(axis="y", visible=False)
-        ax.set_xlabel(f"Índice IPV − índice de salario (puntos, {base} = 100)")
-        ax.margins(x=0.12)
-        titular(fig, a, "¿Ha subido la vivienda más que los salarios?",
-                f"Brecha en {anio} entre el índice de precios de vivienda y el salario medio, ambos con {base} = 100")
-        guardar(fig, a, f"ccaa_brecha_{anio}")
-        return
-    # vista indices: IPV y salario (base 100) por CCAA
-    us = [c for nv, c in unidades_de(a) if nv == "ccaa"] or sorted(datos)
-    filas, cols = grid_ejes(len(us), a.columnas if a.columnas != 3 else 4)
-    fig, axes = figura(a, 3.3 * cols + 0.5, 2.6 * filas + 0.8, filas, cols, squeeze=False, sharey=True)
-    for ax, c in zip(axes.flat, us):
-        u = datos[c][f"indices_base_{base}"]
-        ipv = [u["indice_ipv"].get(str(x)) for x in anios]
-        sal = [u["salario_medio"].get(str(x)) for x in anios]
-        ipv = np.array([v if es_num(v) else np.nan for v in ipv], float)
-        sal = np.array([v if es_num(v) else np.nan for v in sal], float)
-        ax.plot(anios, ipv, color="#c0392b", lw=1.9, label="Precio de vivienda (IPV)")
-        ax.plot(anios, sal, color="#2166ac", lw=1.9, label="Salario medio")
-        ax.fill_between(anios, sal, ipv, where=ipv >= sal, color="#c0392b", alpha=0.12, interpolate=True)
-        ax.axhline(100, color="#aaaaaa", lw=0.6)
-        ax.set_title(corto(nombre_unidad("ccaa", c), 26), fontsize=9)
-        eje_anios(ax, anios)
-        ax.set_xticks([anios[0], anios[len(anios) // 2], anios[-1]])
-        ax.tick_params(labelsize=7.5)
-    for ax in list(axes.flat)[len(us):]:
-        ax.set_visible(False)
-    axes.flat[0].legend(fontsize=7.5, loc="upper left")
-    titular(fig, a, "Precio de la vivienda frente al salario por comunidad autónoma",
-            f"Índices {base} = 100. Zona roja: la vivienda ha subido más que el salario.",
-            "Ceuta y Melilla no tienen dato de salario.")
-    guardar(fig, a, "ccaa_indices" + ("" if len(us) == len(datos) else "_" + "_".join(us)))
-
-
-# =========================================================================================
 # Lista y lote
 # =========================================================================================
 def g_lista(a):
@@ -1465,7 +1175,7 @@ def g_lista(a):
             print(f"  {c}  {bonito(ns[c])}{n_mun}")
         return
     print("\nGRÁFICOS:  mapa · serie · ranking · distribucion · dispersion · correlaciones · tijera ·")
-    print("           comprar-alquilar · zona-tensionada · perfiles · mercado-alquiler · convergencia · ccaa · todo")
+    print("           comprar-alquilar · zona-tensionada · todo")
     print("           (python graficos.py <grafico> -h para ver sus opciones)\n")
     print("VARIABLES ANUALES (--anio), niveles municipio / provincia / ccaa:")
     for v, m in VARIABLES.items():
@@ -1477,11 +1187,7 @@ def g_lista(a):
     print("\nCOMPRAR O ALQUILAR (M2, anuales), niveles municipio / provincia / ccaa:")
     for k, (et, u, *_r) in CA_VARS.items():
         print(f"  ca:{k:33s} {et} ({u})")
-    print("\nTABLA DE CCAA (M12), solo nivel ccaa:")
-    for k, (et, u, *_r) in CCAA_VARS.items():
-        print(f"  ccaa:{k:31s} {et} ({u})")
     print("\nCATEGÓRICAS, solo nivel municipio:")
-    print(f"  {'perfil':36s} Perfil de municipio (k-means, M7)")
     print(f"  {'zona':36s} Cumple el criterio de esfuerzo de zona tensionada (M4, anual)")
     print("\nCódigos y nombres de territorios:  python graficos.py lista --nivel municipio|provincia|ccaa\n")
 
@@ -1492,31 +1198,20 @@ LOTE = [
     "mapa --variable precio_m2_vivienda --nivel provincia",
     "mapa --variable crec_alquiler_2017_2024 --nivel provincia",
     "mapa --variable brecha_alq_renta_2017_2024_pp --nivel municipio",
-    "mapa --variable perfil --nivel municipio",
     "mapa --variable zona --nivel municipio",
-    "mapa --variable ccaa:brecha_ipv_salario_pp --nivel ccaa --etiquetas",
-    "mapa --variable ccaa:acumulado --nivel ccaa --etiquetas",
     "mapa --variable esfuerzo_pct --nivel municipio --zona Andalucia --etiquetas",
     "serie --variable esfuerzo_pct --total --ccaa Madrid Cataluna Andalucia --marcas",
-    "serie --variable ccaa:ipv_base --ccaa todas",
     "ranking --variable esfuerzo_pct --nivel municipio --n 12",
     "ranking --variable crec_alquiler_2017_2024 --nivel provincia --n 30",
     "distribucion --variable esfuerzo_pct --municipios Madrid Barcelona Malaga --umbral 30",
-    "dispersion --x crec_alquiler_2017_2024 --y crec_poblacion_2017_2024 --color perfil",
-    "dispersion --x precio_m2_vivienda --y renta_media_anual_hogar --anio 2024 --color perfil",
+    "dispersion --x crec_alquiler_2017_2024 --y crec_poblacion_2017_2024 --color ccaa",
+    "dispersion --x precio_m2_vivienda --y renta_media_anual_hogar --anio 2024",
     "correlaciones --tipo niveles",
     "correlaciones --tipo cambios",
     "tijera --total --municipios Madrid Barcelona Valencia Malaga Sevilla",
     "comprar-alquilar --resumen",
     "comprar-alquilar --total --municipios Madrid Barcelona Malaga",
     "zona-tensionada",
-    "perfiles",
-    "perfiles --vista seleccion",
-    "mercado-alquiler --municipios Madrid Barcelona",
-    "convergencia",
-    "ccaa --vista acumulado",
-    "ccaa --vista brecha",
-    "ccaa --vista indices",
 ]
 
 
@@ -1598,7 +1293,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--y", required=True)
     s.add_argument("--nivel", choices=NIVELES, default="municipio")
     s.add_argument("--anio", type=int, help="año de las variables anuales (por defecto el último)")
-    s.add_argument("--color", choices=["ninguno", "perfil", "ccaa"], default="ninguno")
+    s.add_argument("--color", choices=["ninguno", "ccaa"], default="ninguno")
     s.add_argument("--etiquetar", type=int, default=6, help="nombra los N puntos más alejados de la recta (6)")
     s.set_defaults(func=g_dispersion)
 
@@ -1620,26 +1315,6 @@ def parser() -> argparse.ArgumentParser:
     s = sub.add_parser("zona-tensionada", parents=[com, uni], help="simulación de zona tensionada (M4)")
     s.add_argument("--anio", type=int)
     s.set_defaults(func=g_zona_tensionada)
-
-    s = sub.add_parser("perfiles", parents=[com], help="perfiles de municipio (M7)")
-    s.add_argument("--vista", choices=["centroides", "seleccion"], default="centroides")
-    s.set_defaults(func=g_perfiles)
-
-    s = sub.add_parser("mercado-alquiler", parents=[com, uni], help="alquiler barato (Q1) frente a caro (Q3) (M9)")
-    s.add_argument("--ventana", choices=["2017_2024", "2021_2024"], default="2017_2024")
-    s.add_argument("--etiquetar", type=int, default=6)
-    s.set_defaults(func=g_mercado_alquiler)
-
-    s = sub.add_parser("convergencia", parents=[com, uni], help="¿suben más los municipios baratos? (M10)")
-    s.add_argument("--variable", choices=["alquiler", "precio_m2", "ambas"], default="ambas")
-    s.add_argument("--etiquetar", type=int, default=6)
-    s.set_defaults(func=g_convergencia)
-
-    s = sub.add_parser("ccaa", parents=[com, uni], help="comunidades autónomas (M12)")
-    s.add_argument("--vista", choices=["indices", "brecha", "acumulado"], default="indices")
-    s.add_argument("--anio", type=int, help="año de la brecha (por defecto el último)")
-    s.add_argument("--columnas", type=int, default=3)
-    s.set_defaults(func=g_ccaa)
 
     s = sub.add_parser("todo", parents=[com], help="genera un juego de figuras para la memoria")
     s.set_defaults(func=g_todo)

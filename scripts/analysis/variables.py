@@ -161,9 +161,6 @@ VARIABLES_SERIES = list(VARIABLES.keys())
 # Etiquetas de las variables de cambio y auxiliares (usadas en M5-M8)
 ETIQUETAS_EXTRA = {
     "log_poblacion": "Población (log)",
-    "log_renta": "Renta media del hogar (log)",
-    "log_precio_m2": "Precio por m² (log)",
-    "log_alquiler_m2": "Alquiler anual por m² (log)",
     "brecha_alq_renta_2017_2024_pp": "Brecha alquiler − renta 2017-2024 (puntos)",
     "brecha_alq_renta_2019_2024_pp": "Brecha alquiler − renta 2019-2024 (puntos)",
     "brecha_alq_renta_2021_2024_pp": "Brecha alquiler − renta 2021-2024 (puntos)",

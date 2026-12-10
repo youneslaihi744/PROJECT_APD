@@ -24,11 +24,8 @@ def construir_panel():
     for c in ["num_hogares", "poblacion", "personas_extranjeras", "num_centros_sanitarios"]:
         p[c] = p[c].astype(float)
     p["centros_por_100k_hab"] = p["num_centros_sanitarios"] / p["poblacion"] * 100_000
-    # Auxiliares en logaritmo para correlaciones parciales y perfiles (no se exportan en series)
+    # Auxiliar en logaritmo para las correlaciones parciales de M5 (no se exporta en series)
     p["log_poblacion"] = np.log(p["poblacion"])
-    p["log_renta"] = np.log(p["renta_media_anual_hogar"])
-    p["log_precio_m2"] = np.log(p["precio_m2_vivienda"])
-    p["log_alquiler_m2"] = np.log(p["alquiler_anual_m2_medio"])
     return p.sort_values(["cod_municipio", "periodo"]).reset_index(drop=True)
 
 
