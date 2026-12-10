@@ -1,4 +1,4 @@
-// Gráficos SVG con D3: líneas (con cruz y tooltip), sparklines, dispersión y perfil (z).
+// Gráficos SVG con D3: líneas (con cruz y tooltip), sparklines y dispersión.
 // Reglas (skill dataviz): un solo eje Y, trazos de 2 px, marcadores ≥ 8 px, rejilla discreta, leyenda
 // siempre con ≥ 2 series, tooltip en todo gráfico, periodo covid sombreado (2019-2022) y ley marcada.
 import * as d3 from "d3";
@@ -227,53 +227,3 @@ export function dispersion(el: HTMLElement, o: {
   if (r) svg.append("text").attr("x", x(r.x) + 9).attr("y", y(r.y) + 4).attr("class", "etiqueta fuerte").text(r.etiqueta);
 }
 
-/**
- * Perfil (M7): para cada indicador, dónde queda el municipio y el centro de cada perfil, en desviaciones
- * típicas respecto a la media de los 102 municipios (0 = media). Una fila por indicador, un solo eje.
- */
-export function perfilZ(el: HTMLElement, o: {
-  variables: { id: string; etiqueta: string }[];
-  centroides: { nombre: string; color: string; z: Record<string, number>; propio: boolean }[];
-  municipio: { nombre: string; color: string; z: Record<string, number> };
-}) {
-  el.innerHTML = "";
-  el.classList.add("chart");
-  const W = anchoDe(el), fh = 30, m = { l: 175, r: 14, t: 6, b: 40 };
-  const H = o.variables.length * fh + m.t + m.b;
-  const todos = o.variables.flatMap((v) => [o.municipio.z[v.id], ...o.centroides.map((c) => c.z[v.id])]).filter((z) => !esNulo(z));
-  const lim = Math.max(2, Math.ceil(d3.max(todos, (z) => Math.abs(z)) ?? 2));
-  const x = d3.scaleLinear().domain([-lim, lim]).range([m.l, W - m.r]);
-  const svg = d3.select(el).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("height", H);
-  const yFin = m.t + o.variables.length * fh;
-  svg.append("g").attr("class", "grid").attr("transform", `translate(0,${yFin})`)
-    .call(d3.axisBottom(x).ticks(lim * 2).tickSize(-(yFin - m.t)).tickFormat(() => ""));
-  svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", yFin).attr("stroke", "var(--axis)").attr("stroke-width", 1.2);
-  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${yFin})`)
-    .call(d3.axisBottom(x).ticks(lim * 2).tickSize(0).tickPadding(7).tickFormat((d) => (+d === 0 ? "media" : num(+d, 0, true))))
-    .call((g) => g.select(".domain").remove());
-  svg.append("text").attr("x", W - m.r).attr("y", H - 4).attr("text-anchor", "end").attr("font-size", 11).attr("fill", "var(--muted)")
-    .text("desviaciones típicas frente a la media de los 102 municipios");
-  const filas = svg.append("g").selectAll("g").data(o.variables).join("g").attr("transform", (_, i) => `translate(0,${m.t + i * fh})`);
-  filas.append("text").attr("x", m.l - 10).attr("y", fh / 2).attr("text-anchor", "end").attr("dominant-baseline", "middle")
-    .attr("font-size", 11.5).attr("fill", "var(--ink-2)").text((v) => v.etiqueta);
-  // distancia entre el municipio y el centro de su perfil
-  const propio = o.centroides.find((c) => c.propio);
-  if (propio) filas.filter((v) => !esNulo(o.municipio.z[v.id]) && !esNulo(propio.z[v.id])).append("line")
-    .attr("x1", (v) => x(propio.z[v.id])).attr("x2", (v) => x(o.municipio.z[v.id])).attr("y1", fh / 2).attr("y2", fh / 2)
-    .attr("stroke", propio.color).attr("stroke-opacity", 0.45).attr("stroke-width", 2);
-  for (const c of o.centroides) {
-    filas.filter((v) => !esNulo(c.z[v.id])).append("circle").attr("cx", (v) => x(c.z[v.id])).attr("cy", fh / 2).attr("r", 4.5)
-      .attr("fill", c.color).attr("fill-opacity", c.propio ? 1 : 0.55).attr("stroke", "var(--surface)").attr("stroke-width", 2);
-  }
-  filas.filter((v) => !esNulo(o.municipio.z[v.id])).append("circle").attr("cx", (v) => x(o.municipio.z[v.id])).attr("cy", fh / 2).attr("r", 6)
-    .attr("fill", "#ffffff").attr("stroke", o.municipio.color).attr("stroke-width", 2.5);
-  // zona de hover: toda la fila
-  filas.append("rect").attr("x", 0).attr("width", W).attr("height", fh).attr("fill", "transparent")
-    .on("mousemove", (ev, v) => {
-      const f = (z: number | undefined) => (esNulo(z) ? "—" : num(z, 2, true));
-      mostrar(`<h4>${escapar(v.etiqueta)}</h4>${fila(`<i class="sw" style="background:#fff;border:2px solid ${o.municipio.color}"></i>${escapar(o.municipio.nombre)}`, f(o.municipio.z[v.id]))}${
-        o.centroides.map((c) => fila(`<i class="sw" style="background:${c.color}"></i>${escapar(c.nombre)}`, f(c.z[v.id]))).join("")}`, ev);
-      mover(ev);
-    })
-    .on("mouseleave", ocultar);
-}

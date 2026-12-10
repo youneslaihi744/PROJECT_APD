@@ -9,8 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "check": "node scripts/check.mjs",
-    "shot": "node scripts/shot.mjs",
-    "figuras": "node scripts/figuras.mjs"
+    "shot": "node scripts/shot.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.2.0",

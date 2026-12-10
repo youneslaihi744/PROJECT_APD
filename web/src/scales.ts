@@ -9,9 +9,6 @@ export const ROJO = ["#97333a", "#dd5352", "#f6a08f"];
 export const NEUTRO = "#3a4150";
 export const SIN_DATO = "#1a2030";
 export const ZONA = { no: "#3a4150", compra: "#dd5352", alquiler: "#f6a08f" };
-// Perfiles (M7): categórica en orden fijo, validada sobre #131824 (todas las comprobaciones OK)
-export const PERFIL = ["#338ced", "#e76624", "#00a888", "#d28e05"];
-export const colorPerfil = (p: number | null | undefined) => (p ? PERFIL[(p - 1) % PERFIL.length] : SIN_DATO);
 
 export interface Escala {
   color: (x: number | null) => string;

@@ -3,7 +3,6 @@ import * as d3 from "d3";
 import { D, nombreDe, type Nivel } from "./data";
 import { S, set, seleccionar, suscribir } from "./state";
 import { varPorId, valor, asegurarExtra, sinFrenteMedia } from "./variables";
-import { colorPerfil } from "./scales";
 import { valorMostrado, escalaPara } from "./map";
 import { conUnidad, escapar } from "./format";
 
@@ -190,15 +189,6 @@ async function htmlRanking(): Promise<string> {
     if (nivel === "provincia") return (!S.filtroCcaa || D.terr.provincias[c].cod_ccaa === S.filtroCcaa) && (!S.filtroProv || c === S.filtroProv);
     return !S.filtroCcaa || c === S.filtroCcaa;
   });
-  if (v.tipo === "perfil") {
-    // Categorías: no hay orden de mayor a menor; se listan los municipios de cada perfil
-    return `<div class="faint" style="font-size:11.5px;margin-bottom:8px">Municipios de cada perfil${S.filtroCcaa || S.filtroProv ? " (en el filtro)" : ""}. Los perfiles agrupan municipios parecidos; no son un orden.</div>
-      ${Object.entries(D.meta.perfiles).map(([p, nombre]) => {
-        const ms = dentro.filter((c) => String(D.terr.municipios[c].perfil) === p).sort((a, b) => nombreDe("municipio", a).localeCompare(nombreDe("municipio", b), "es"));
-        return `<div class="section-title" style="margin-top:12px"><span><i class="dot" style="background:${colorPerfil(+p)}"></i>${escapar(nombre)}</span><span class="num">${ms.length}</span></div>
-          <ol class="rank-list plano">${ms.map((c) => `<li><button data-mun="${c}" class="${S.sel?.cod === c ? "sel" : ""}"><span class="nm">${escapar(nombreDe("municipio", c))}<small>${escapar(D.terr.municipios[c].provincia)}</small></span></button></li>`).join("")}</ol>`;
-      }).join("")}`;
-  }
   const filas = dentro.map((c) => ({ c, x: valorMostrado(v, nivel, c) }));
   const con = filas.filter((f) => f.x !== null) as { c: string; x: number }[];
   const sin = filas.filter((f) => f.x === null);
@@ -207,7 +197,7 @@ async function htmlRanking(): Promise<string> {
   const ext = d3.extent(con, (f) => f.x) as [number, number];
   const ancho = (x: number) => (v.divergente || S.escala === "media" ? (Math.abs(x) / Math.max(Math.abs(ext[0] ?? 0), Math.abs(ext[1] ?? 0), 1e-9)) * 100 : ((x - Math.min(0, ext[0])) / (ext[1] - Math.min(0, ext[0]) || 1)) * 100);
   const media = S.escala === "media" && !sinFrenteMedia(v);
-  const fmt = (x: number) => (v.tipo === "perfil" ? "" : v.tipo === "zona" ? (x === 2 ? "alquiler e hipoteca" : x === 1 ? "hipoteca" : "no") : conUnidad(x, media ? (v.unidad.startsWith("%") || v.divergente ? "pp" : "%") : v.unidad, media ? 1 : v.dec, media || v.divergente));
+  const fmt = (x: number) => (v.tipo === "zona" ? (x === 2 ? "alquiler e hipoteca" : x === 1 ? "hipoteca" : "no") : conUnidad(x, media ? (v.unidad.startsWith("%") || v.divergente ? "pp" : "%") : v.unidad, media ? 1 : v.dec, media || v.divergente));
   const nivelTxt = nivel === "municipio" ? "municipios" : nivel === "ccaa" ? "comunidades" : "provincias";
   const sub = (c: string) => {
     if (nivel === "municipio") return D.terr.municipios[c].provincia;

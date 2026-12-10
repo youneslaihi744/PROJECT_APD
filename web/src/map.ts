@@ -5,7 +5,7 @@ import * as topojson from "topojson-client";
 import { D, type Nivel, nombreDe, agregadoDe } from "./data";
 import { S, set, seleccionar, suscribir } from "./state";
 import { VARS, varPorId, valor, valorTotal, frenteMedia, unidadFrenteMedia, asegurarExtra, sinFrenteMedia, esCategorica, type VarMapa } from "./variables";
-import { escalaSecuencial, escalaDivergente, ZONA, SIN_DATO, colorPerfil, type Escala } from "./scales";
+import { escalaSecuencial, escalaDivergente, ZONA, SIN_DATO, type Escala } from "./scales";
 import { num, conUnidad, escapar } from "./format";
 import { mostrar, mover, ocultar, fila } from "./tooltip";
 
@@ -215,7 +215,7 @@ export async function pintar() {
   const nivel = S.nivel;
   const esc = escalaPara(v, nivel);
   escalaActual = esc;
-  const color = (x: number | null) => (v.tipo === "zona" ? colorZona(x) : v.tipo === "perfil" ? colorPerfil(x) : esc!.color(x));
+  const color = (x: number | null) => (v.tipo === "zona" ? colorZona(x) : esc!.color(x));
   const t = d3.transition().duration(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 350);
 
   for (const [capa, path, canarias] of [[gZoom, pathPen, false], [svg.select<SVGGElement>("g.inset"), pathCan, true]] as const) {
@@ -372,9 +372,7 @@ function tooltipUnidad(ev: MouseEvent, nivel: Nivel, cod: string, v: VarMapa) {
   }
   let html = `<h4>${escapar(nombreDe(nivel, cod))}</h4><div class="sub">${sub}</div>`;
   const etiquetaAnio = v.anual ? ` (${S.anio})` : "";
-  if (v.tipo === "perfil") {
-    html += fila("Perfil", x === null ? "sin dato" : escapar(D.meta.perfiles[String(x)] ?? `Perfil ${x}`));
-  } else if (v.tipo === "zona") {
+  if (v.tipo === "zona") {
     html += fila("Criterio de esfuerzo" + etiquetaAnio, x === null ? "sin dato" : x === 2 ? "cumple (alquiler e hipoteca)" : x === 1 ? "cumple con la hipoteca" : "no cumple");
   } else {
     html += fila(v.etiqueta + etiquetaAnio, conUnidad(x, v.unidad, v.dec, v.divergente));
@@ -396,11 +394,7 @@ function dibujarLeyenda(v: VarMapa, esc: Escala | null) {
   const titulo = `${v.etiqueta}${v.anual ? ` · ${S.anio}` : ""}`;
   const nivelTxt = S.nivel === "municipio" ? `${Object.keys(D.terr.municipios).length} municipios · tamaño del punto = población` : S.nivel === "ccaa" ? "Media de los municipios analizados de cada comunidad" : "Media de los municipios analizados de cada provincia";
   let cuerpo = "";
-  if (v.tipo === "perfil") {
-    const n = (p: string) => Object.values(D.terr.municipios).filter((m) => String(m.perfil) === p).length;
-    cuerpo = `<div class="cat">${Object.entries(D.meta.perfiles).map(([p, nombre]) =>
-      `<span><i style="background:${colorPerfil(+p)}"></i>${escapar(nombre)} <b class="num faint">${n(p)}</b></span>`).join("")}</div>`;
-  } else if (v.tipo === "zona") {
+  if (v.tipo === "zona") {
     cuerpo = `<div class="cat">
       <span><i style="background:${ZONA.compra}"></i>Cumple con la cuota hipotecaria (> 30 % de la renta)</span>
       <span><i style="background:${ZONA.alquiler}"></i>Cumple también con el alquiler (cota inferior)</span>

@@ -1,4 +1,4 @@
-// Vista "Relaciones": relaciones destacadas (M5), explorador de dispersión y convergencia (M10).
+// Vista "Relaciones" (M5): relaciones destacadas y explorador de dispersión.
 import { D, cargar, nombreDe } from "../data";
 import { set, seleccionar } from "../state";
 import { dispersion, type Punto } from "../charts";
@@ -8,8 +8,6 @@ import { num, escapar } from "../format";
 let C: any;
 
 const ALTO_EXPLORADOR = 500;
-/** Pearson y Spearman en texto sencillo (sin contrastes estadísticos). */
-const coefs = (x: any) => `Pearson <b>${num(x.pearson.r, 2)}</b> · Spearman <b>${num(x.spearman.r, 2)}</b> · ${x.n} municipios`;
 const irA = (cod: string) => {
   set({ vista: "mapa", nivel: "municipio" });
   setTimeout(() => seleccionar("municipio", cod), 50);
@@ -29,7 +27,6 @@ const BLOQUE_DE: Record<string, [string, string]> = {
 
 export async function vistaRelaciones(el: HTMLElement) {
   C = await cargar("correlaciones");
-  const conv = await cargar("convergencia");
   const et = (v: string) => C.etiquetas[v] ?? D.meta.variables[v]?.etiqueta ?? v;
   const destacadas = [...C.destacadas].sort((a: any, b: any) => Number(b.principal) - Number(a.principal));
   el.innerHTML = `<div class="page"><div class="page-inner">
@@ -38,7 +35,7 @@ export async function vistaRelaciones(el: HTMLElement) {
     <p class="prose" style="margin-top:0"><b>Pearson (r)</b>: correlación lineal entre los valores, de −1 a +1. <b>Spearman</b>: correlación entre los puestos del ranking, menos sensible a valores extremos.</p>
 
     <h3>Relaciones destacadas</h3>
-    <div class="grid-3">${destacadas.map((d: any, i: number) => `
+    <div class="grid-3 centrado">${destacadas.map((d: any, i: number) => `
       <div class="box ${d.principal ? "principal" : ""}">
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
           <h4>${escapar(d.titulo)}</h4>
@@ -69,14 +66,6 @@ export async function vistaRelaciones(el: HTMLElement) {
       <div><div id="ex-graf"></div><p class="meta" id="ex-pie"></p></div>
     </div>
 
-    <h3>Convergencia: ¿se encarece más lo barato?</h3>
-    <p class="lead" style="margin-bottom:10px">${escapar(D.meta.metodologia.m10.pregunta)} Nivel de 2017 (escala logarítmica) frente a la subida 2017–2024. r &lt; −0,1: <b>convergencia</b>; r &gt; 0,1: <b>divergencia</b>.</p>
-    <div class="grid-2">${(["alquiler", "precio_m2"] as const).map((k) => `
-      <div class="box"><h4>${k === "alquiler" ? "Alquiler mensual" : "Precio por m²"}</h4>
-        <div class="meta">${coefs(conv[k])} · lectura: <b>${escapar(conv[k].lectura)}</b></div>
-        <div id="conv-${k}"></div></div>`).join("")}
-    </div>
-
   </div></div>`;
 
   destacadas.forEach((d: any, i: number) => {
@@ -86,15 +75,6 @@ export async function vistaRelaciones(el: HTMLElement) {
       recta: { pendiente: d.pendiente, ordenada: d.ordenada }, alto: 230, alPulsar: irA,
     });
   });
-  for (const k of ["alquiler", "precio_m2"]) {
-    const c = conv[k];
-    dispersion(el.querySelector(`#conv-${k}`)!, {
-      puntos: Object.entries<any>(c.puntos).map(([cod, p]) => ({ id: cod, x: p.log_nivel_inicial, y: p.crec, etiqueta: nombreDe("municipio", cod) })),
-      ejeX: `${k === "alquiler" ? "Alquiler mensual (€)" : "Precio por m² (€)"} en 2017 · escala logarítmica`, ejeY: "Subida 2017-2024 (%)",
-      recta: { pendiente: c.pendiente, ordenada: c.ordenada }, alto: 260, alPulsar: irA,
-      fmtX: (v) => `${num(Math.exp(v), 0)} €`, fmtY: (v) => `${num(v, 1)} %`, ticksX: (v) => num(Math.exp(v), 0),
-    });
-  }
   // ---------------------------------------------------------------- explorador
   const selB = el.querySelector<HTMLSelectElement>("#ex-bloque")!;
   const selX = el.querySelector<HTMLSelectElement>("#ex-x")!;

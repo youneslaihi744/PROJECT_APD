@@ -18,7 +18,6 @@ export interface VariableMeta {
 
 export interface Meta {
   anios: number[];
-  anios_ccaa: number[];
   marcas: { covid: number[]; ley_vivienda: number[] };
   textos_marcas: { covid: string; ley_vivienda: string };
   parametros: Record<string, any>;
@@ -28,7 +27,6 @@ export interface Meta {
   referencias: Record<string, any>;
   notas: string[];
   fuentes: { nombre: string; organismo: string; url: string }[];
-  perfiles: Record<string, string>;
   agregacion: { descripcion: string };
   nomenclatura: Record<string, string>;
   generado: string;
@@ -45,7 +43,6 @@ export interface Municipio {
   regimen_foral: boolean;
   lat: number | null;
   lon: number | null;
-  perfil?: number;
 }
 
 export interface Territorios {

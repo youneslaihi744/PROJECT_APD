@@ -2,8 +2,7 @@
 import { D, cargar, nombreDe, agregadoDe, serieDe, type Nivel, type Serie } from "./data";
 import { S, set } from "./state";
 import { num, escapar, esNulo, unidadCorta } from "./format";
-import { lineas, sparkline, perfilZ, COLORES } from "./charts";
-import { colorPerfil } from "./scales";
+import { lineas, sparkline, COLORES } from "./charts";
 import { cuotaHipoteca } from "./calc";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -149,7 +148,7 @@ export function municipios(el: HTMLElement, nivel: Nivel, cod: string) {
   const anio = A();
   html(el, `<p class="q">Municipios analizados en ${escapar(nombreDe(nivel, cod))} (${anio}). Pulsa uno para ver su análisis.</p>
     <table class="table"><thead><tr><th>Municipio</th>${vars.map((v) => `<th class="n">${escapar(D.meta.variables[v].etiqueta)}</th>`).join("")}</tr></thead>
-    <tbody>${a.municipios.map((c) => `<tr class="click" data-ir="municipio:${c}"><td>${escapar(nombreDe("municipio", c))}${badgePerfil(c)}</td>${vars.map((v) => `<td class="n">${num(D.series.municipios[c][v]?.[anio], v === "esfuerzo_pct" ? 1 : 0)}</td>`).join("")}</tr>`).join("")}
+    <tbody>${a.municipios.map((c) => `<tr class="click" data-ir="municipio:${c}"><td>${escapar(nombreDe("municipio", c))}</td>${vars.map((v) => `<td class="n">${num(D.series.municipios[c][v]?.[anio], v === "esfuerzo_pct" ? 1 : 0)}</td>`).join("")}</tr>`).join("")}
     <tr><td><b>Media</b></td>${vars.map((v) => `<td class="n"><b>${num(a.series[v]?.[anio], v === "esfuerzo_pct" ? 1 : 0)}</b></td>`).join("")}</tr></tbody></table>
     ${nota(escapar(D.meta.agregacion.descripcion))}`);
 }
@@ -232,42 +231,6 @@ export async function tijera(el: HTMLElement, nivel: Nivel, cod: string) {
   });
 }
 
-// ------------------------------------------------------------------ M9 Mercado del alquiler
-export async function mercado(el: HTMLElement, _nivel: Nivel, cod: string) {
-  const m = await cargar("mercado_alquiler");
-  const b = m.municipios[cod];
-  const s = D.series.municipios[cod];
-  const sinCuartiles = m.sin_datos.includes(cod);
-  html(el, `${q("m09")}
-    ${sinCuartiles ? nota(escapar(m.aviso), true) : `
-    <div class="cards">
-      <div class="card"><div class="lbl">Subida del alquiler barato (Q1) 2017–2024</div><div class="val">${num(b.crec_q1_2017_2024, 1, true)}<small>%</small></div><div class="cmp">Mediana de los municipios: <b>${num(m.resumen.mediana_crec_q1, 1)} %</b></div></div>
-      <div class="card"><div class="lbl">Subida del alquiler caro (Q3) 2017–2024</div><div class="val">${num(b.crec_q3_2017_2024, 1, true)}<small>%</small></div><div class="cmp">Mediana de los municipios: <b>${num(m.resumen.mediana_crec_q3, 1)} %</b></div></div>
-      <div class="card wide"><div class="lbl">¿Qué se encareció más?</div><div class="val" style="font-size:16px;font-family:var(--font)">${b.q1_crece_mas === null ? "sin dato" : b.q1_crece_mas ? "El alquiler barato subió más que el caro" : "El alquiler caro subió más que el barato"}</div>
-      <div class="cmp">El barato subió más en ${m.resumen.n_q1_crece_mas} de ${m.resumen.n} municipios. 2021–2024: Q1 ${num(b.crec_q1_2021_2024, 1, true)} % · Q3 ${num(b.crec_q3_2021_2024, 1, true)} %</div></div>
-    </div>`}
-    <h3>Alquiler mensual: barato, mediano y caro</h3>
-    <div id="g-cuartiles"></div>
-    ${sinCuartiles ? "" : `<h3>Distancia entre el alquiler caro y el barato (Q3 ÷ Q1)</h3><div id="g-ratio"></div>`}`);
-  lineas(el.querySelector("#g-cuartiles")!, {
-    series: [
-      { nombre: "Q3 (caro)", valores: s.alquiler_mensual_q3, color: COLORES[1] },
-      { nombre: "Media", valores: s.alquiler_mensual_medio, color: "#e9edf3", discontinua: true, ancho: 1.5 },
-      { nombre: "Mediana", valores: s.alquiler_mensual_mediana, color: COLORES[2] },
-      { nombre: "Q1 (barato)", valores: s.alquiler_mensual_q1, color: COLORES[0] },
-    ],
-    unidad: "€/mes",
-  });
-  if (!sinCuartiles)
-    lineas(el.querySelector("#g-ratio")!, {
-      series: [
-        { nombre: escapar(nombreDe("municipio", cod)), valores: b.ratio_q3_q1, color: COLORES[0] },
-        { nombre: "Mediana de los municipios", valores: m.resumen.mediana_ratio_q3_q1, color: "#8891a1", discontinua: true },
-      ],
-      dec: 2, alto: 160,
-    });
-}
-
 // ------------------------------------------------------------------ M4 Zona tensionada
 export async function zona(el: HTMLElement, _nivel: Nivel, cod: string) {
   const z = await cargar("zona_tensionada");
@@ -302,107 +265,4 @@ export async function zona(el: HTMLElement, _nivel: Nivel, cod: string) {
   });
 }
 
-// ------------------------------------------------------------------ M7 Municipios parecidos
-export async function similares(el: HTMLElement, _nivel: Nivel, cod: string) {
-  const s = await cargar("similares");
-  const lista = s.municipios[cod] as { cod_municipio: string; distancia: number }[];
-  const vars = ["precio_m2_vivienda", "alquiler_mensual_medio", "renta_media_anual_hogar", "esfuerzo_pct", "pct_vivienda_turistica"];
-  const fila = (c: string, extra = "") => `<tr class="${c === cod ? "" : "click"}" ${c === cod ? "" : `data-ir="municipio:${c}"`}><td>${c === cod ? "<b>" : ""}${escapar(nombreDe("municipio", c))}${c === cod ? "</b>" : ""}<br><small class="faint">${escapar(D.terr.municipios[c].provincia)}</small></td>${extra}${vars.map((v) => `<td class="n">${num(D.series.municipios[c][v]?.["2024"], v.includes("pct") || v.includes("porcentaje") ? 1 : 0)}</td>`).join("")}</tr>`;
-  html(el, `${q("m07")}
-    <p>Los ${s.n} municipios más parecidos en ${s.variables.length} indicadores de ${s.anio}: ${s.variables.map((v: string) => escapar(s.etiquetas[v])).join(", ")}.</p>
-    <table class="table"><thead><tr><th>Municipio</th><th class="n">Distancia</th>${vars.map((v) => `<th class="n">${escapar(D.meta.variables[v].etiqueta)}</th>`).join("")}</tr></thead>
-    <tbody>${fila(cod, `<td class="n faint">—</td>`)}${lista.map((x) => fila(x.cod_municipio, `<td class="n">${num(x.distancia, 2)}</td>`)).join("")}</tbody></table>
-    ${s.imputados[cod] ? nota(`Valores estimados para este municipio: ${s.imputados[cod].map((x: any) => `${escapar(s.etiquetas[x.variable] ?? x.variable)} (${escapar(x.metodo)})`).join(", ")}.`, true) : ""}
-    ${nota(escapar(s.metodo) + " Distancia 0 = idénticos; cuanto menor, más parecidos.")}`);
-}
 
-// ------------------------------------------------------------------ M7 Perfil
-/** Etiqueta corta del perfil de un municipio (punto de color + nombre), o "" si no hay perfiles. */
-export function badgePerfil(cod: string, conTexto = false): string {
-  const p = D.terr.municipios[cod]?.perfil;
-  if (!p) return "";
-  const n = D.meta.perfiles[String(p)] ?? `Perfil ${p}`;
-  return conTexto
-    ? `<button class="perfil-badge" data-tab="perfil" title="Ver su perfil"><i class="dot" style="background:${colorPerfil(p)}"></i>${escapar(n)}</button>`
-    : `<br><small class="faint"><i class="dot" style="background:${colorPerfil(p)}"></i>${escapar(n)}</small>`;
-}
-
-const ETIQUETAS_PERFIL: Record<string, string> = {
-  log_precio_m2: "Precio por m²", log_alquiler_m2: "Alquiler por m²", log_renta: "Renta del hogar",
-  crec_alquiler_2017_2024: "Subida del alquiler 2017–24", crec_poblacion_2017_2024: "Subida de población 2017–24",
-};
-
-export async function perfil(el: HTMLElement, _nivel: Nivel, cod: string) {
-  const P = await cargar("perfiles");
-  const a = P.asignacion[cod];
-  const et = (v: string) => ETIQUETAS_PERFIL[v] ?? P.etiquetas[v] ?? v;
-  const c = P.centroides.find((x: any) => x.perfil === a.perfil);
-  const miembros = Object.keys(P.asignacion).filter((m) => m !== cod && P.asignacion[m].perfil === a.perfil)
-    .sort((x, y) => nombreDe("municipio", x).localeCompare(nombreDe("municipio", y), "es"));
-  // Lo que distingue al perfil: indicadores con el centro a ≥ 0,5 desviaciones de la media
-  const rasgos = Object.entries<number>(c.valores_z).filter(([, z]) => Math.abs(z) >= 0.5).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]));
-  const color = colorPerfil(a.perfil);
-  html(el, `${q("m07")}
-    <div class="perfil-head" style="--c:${color}">
-      <div class="lbl">Perfil ${a.perfil} de ${P.k} · ${c.n} municipios</div>
-      <div class="nombre"><i class="dot" style="background:${color}"></i>${escapar(c.nombre)}</div>
-      ${rasgos.length ? `<div class="rasgos">Frente a la media de los 102: ${rasgos.map(([v, z]) =>
-        `<span class="chip ${z > 0 ? "arriba" : "abajo"}" title="${num(z, 2, true)} desviaciones típicas">${z > 0 ? "↑" : "↓"} ${escapar(et(v))}</span>`).join("")}</div>` : ""}
-    </div>
-    <h3>${escapar(nombreDe("municipio", cod))} frente a los perfiles</h3>
-    <p>Indicadores de ${P.anio} en puntuación z. Círculo blanco: el municipio; puntos de color: centro de cada perfil.</p>
-    <div class="leyenda-html">
-      <span><i class="sw" style="background:#fff;border:2px solid ${color}"></i>${escapar(nombreDe("municipio", cod))}</span>
-      ${P.centroides.map((x: any) => `<span><i class="sw" style="background:${colorPerfil(x.perfil)}"></i>${escapar(x.nombre)}</span>`).join("")}
-    </div>
-    <div id="g-perfil"></div>
-    <h3>Los otros ${miembros.length} municipios del perfil</h3>
-    <div class="chips-mun">${miembros.map((m) => `<button data-ir="municipio:${m}">${escapar(nombreDe("municipio", m))}</button>`).join("")}</div>
-    ${a.variables_imputadas ? nota(`Valores estimados para este municipio: ${a.variables_imputadas.map((x: any) => `${escapar(et(x.variable))} (${escapar(x.metodo)})`).join(", ")}.`, true) : ""}
-    ${nota(`Agrupación orientativa. Silueta ${num(P.silueta, 2)}: según la escala habitual (más de 0,5 razonable, más de 0,7 fuerte) la estructura es débil y los grupos se solapan, así que conviene leerlos como tendencias, no como tipos cerrados. Estabilidad al remuestrear (ARI): ${num(P.estabilidad_ari, 2)}.`, true)}
-    ${nota(escapar(P.metodo))}`);
-  perfilZ(el.querySelector("#g-perfil")!, {
-    variables: P.variables.map((v: string) => ({ id: v, etiqueta: et(v) })),
-    centroides: P.centroides.map((x: any) => ({ nombre: x.nombre, color: colorPerfil(x.perfil), z: x.valores_z, propio: x.perfil === a.perfil })),
-    municipio: { nombre: nombreDe("municipio", cod), color, z: a.z },
-  });
-}
-
-// ------------------------------------------------------------------ M12 Construcción y población (CCAA)
-export async function construccion(el: HTMLElement, _nivel: Nivel, cod: string) {
-  const c = await cargar("ccaa");
-  const x = c.ccaa[cod];
-  const ac = x.acumulado_2021_2024;
-  const ref = c.referencia_personas_hogar;
-  html(el, `${q("m12")}
-    <div class="cards">
-      <div class="card wide"><div class="lbl">Personas nuevas por vivienda terminada, acumulado ${c.ventana_saldo[0]}–${c.ventana_saldo[1]}</div>
-        <div class="val">${ac.ratio === null ? `<span class="muted">—</span>` : num(ac.ratio, 2)}</div>
-        <div class="cmp">${ac.ratio === null ? escapar(ac.motivo ?? "sin dato") : `Saldo migratorio ${num(ac.saldo_total)} personas · ${num(ac.viviendas_terminadas)} viviendas terminadas`} · Referencia: <b>${num(ref["2024"], 2)}</b> personas por hogar (2024)</div></div>
-    </div>
-    <h3>Personas nuevas por vivienda terminada, por año</h3>
-    <div id="g-ratio"></div>
-    <h3>Precio de la vivienda (IPV) y salario medio, 2010 = 100</h3>
-    <div id="g-ipv"></div>
-    <h3>Viviendas terminadas</h3>
-    <div id="g-term"></div>
-    ${c.avisos.map((a: string) => nota(escapar(a))).join("")}`);
-  lineas(el.querySelector("#g-ratio")!, {
-    series: [
-      { nombre: x.nombre, valores: x.series.ratio_saldo_viviendas, color: COLORES[0] },
-      { nombre: "Personas por hogar (102 municipios)", valores: ref, color: "#8891a1", discontinua: true },
-    ],
-    anios: [2021, 2022, 2023, 2024], dec: 2, alto: 160,
-  });
-  lineas(el.querySelector("#g-ipv")!, {
-    series: [
-      { nombre: "Índice de precios de vivienda (IPV)", valores: x.indices_base_2010.indice_ipv, color: COLORES[1] },
-      { nombre: "Salario medio", valores: x.indices_base_2010.salario_medio, color: COLORES[2] },
-    ],
-    anios: D.meta.anios_ccaa, referencia: { valor: 100, etiqueta: "2010 = 100" }, dec: 1,
-  });
-  lineas(el.querySelector("#g-term")!, {
-    series: [{ nombre: "Viviendas terminadas", valores: x.series.viviendas_terminadas, color: COLORES[0] }],
-    anios: D.meta.anios_ccaa, dec: 0, alto: 150, desdeCero: true,
-  });
-}

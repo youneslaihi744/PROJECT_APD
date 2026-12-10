@@ -4,12 +4,12 @@
 import { D, cargar, type Nivel, type Serie, serieDe, cambioDe } from "./data";
 import { esNulo } from "./format";
 
-export type TipoVar = "serie" | "cambio" | "zona" | "hipoteca" | "perfil";
+export type TipoVar = "serie" | "cambio" | "zona" | "hipoteca";
 
 /** Variables sin modo "frente al total" (categorías, índices o desviaciones ya relativas). */
-export const sinFrenteMedia = (v: VarMapa) => v.tipo === "zona" || v.tipo === "perfil";
+export const sinFrenteMedia = (v: VarMapa) => v.tipo === "zona";
 /** Variables categóricas: se colorean por categoría, no con una escala. */
-export const esCategorica = (v: VarMapa) => v.tipo === "zona" || v.tipo === "perfil";
+export const esCategorica = (v: VarMapa) => v.tipo === "zona";
 
 export interface VarMapa {
   id: string;
@@ -79,11 +79,6 @@ export function iniciarVariables() {
       grupo: "Análisis", mayorEsPeor: true, divergente: false, niveles: MUN, anual: true,
       nota: "Simulación con la Ley 12/2023: coste de la vivienda > 30 % de la renta del hogar. La versión con alquiler es una cota inferior (no incluye suministros).",
     },
-    ...(Object.keys(D.meta.perfiles ?? {}).length ? [{
-      id: "perfil", tipo: "perfil" as TipoVar, etiqueta: "Perfil de municipio (2024)", unidad: "", dec: 0,
-      grupo: "Análisis", mayorEsPeor: null, divergente: false, niveles: MUN, anual: false,
-      nota: "Grupos de municipios parecidos (k-means sobre 9 indicadores de 2024).",
-    }] : []),
   ];
 }
 
@@ -109,8 +104,6 @@ export function valor(v: VarMapa, nivel: Nivel, cod: string, anio: number): numb
       const x = bloque?.dif_cuota_alquiler?.[String(anio)];
       return esNulo(x) ? null : x;
     }
-    case "perfil":
-      return nivel === "municipio" ? D.terr.municipios[cod]?.perfil ?? null : null;
     case "zona": {
       const z = EXTRA.zona?.por_anio[cod]?.[String(anio)];
       if (!z) return null;

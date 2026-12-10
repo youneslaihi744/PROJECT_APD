@@ -12,10 +12,7 @@ const PESTANAS: Record<Nivel, Pestana[]> = {
     { id: "general", titulo: "General", render: T.general },
     { id: "comprar", titulo: "¿Comprar o alquilar?", render: T.comprar },
     { id: "tijera", titulo: "Tijera", render: T.tijera },
-    { id: "alquiler", titulo: "Mercado del alquiler", render: T.mercado },
     { id: "zona", titulo: "Zona tensionada", render: T.zona },
-    { id: "perfil", titulo: "Perfil", render: T.perfil },
-    { id: "similares", titulo: "Parecidos", render: T.similares },
   ],
   provincia: [
     { id: "general", titulo: "General", render: T.general },
@@ -26,7 +23,6 @@ const PESTANAS: Record<Nivel, Pestana[]> = {
   ccaa: [
     { id: "general", titulo: "General", render: T.general },
     { id: "municipios", titulo: "Municipios", render: T.municipios },
-    { id: "construccion", titulo: "Construcción y población", render: T.construccion },
     { id: "comprar", titulo: "¿Comprar o alquilar?", render: T.comprar },
     { id: "tijera", titulo: "Tijera", render: T.tijera },
   ],
@@ -164,7 +160,7 @@ function render() {
   if (nivel === "municipio") {
     const m = D.terr.municipios[cod];
     const p = D.agr.provincias[m.cod_provincia];
-    crumbs = `${p && p.n_municipios > 1 ? `<button data-ir="provincia:${m.cod_provincia}">${escapar(m.provincia)}</button>` : escapar(m.provincia)} · <button data-ir="ccaa:${m.cod_ccaa}">${escapar(m.ccaa)}</button> · INE ${cod}${T.badgePerfil(cod, true)}`;
+    crumbs = `${p && p.n_municipios > 1 ? `<button data-ir="provincia:${m.cod_provincia}">${escapar(m.provincia)}</button>` : escapar(m.provincia)} · <button data-ir="ccaa:${m.cod_ccaa}">${escapar(m.ccaa)}</button> · INE ${cod}`;
   } else {
     const a = agregadoDe(nivel, cod)!;
     const padre = nivel === "provincia" ? D.terr.provincias[cod].cod_ccaa : null;
@@ -194,15 +190,22 @@ async function cuerpo(redibujar = false) {
   if (!redibujar) el.innerHTML = `<div class="muted">Cargando…</div>`;
   try {
     if (redibujar) {
-      // mismo contenido con otro ancho: se dibuja aparte y se cambia de golpe, sin parpadeo
-      const tmp = document.createElement("div");
-      tmp.style.cssText = `position:absolute;visibility:hidden;width:${el.clientWidth}px`;
-      tmp.className = el.className;
-      el.parentElement!.appendChild(tmp);
-      await p.render(tmp, nivel, cod);
-      el.replaceChildren(...tmp.childNodes);
-      tmp.remove();
-      el.scrollTop = scroll;
+      // mismo contenido con otro ancho: se dibuja aparte y se cambia de golpe, sin parpadeo.
+      // El contenedor nuevo pasa a ser el cuerpo del panel (no se copian sus nodos): así lo que la
+      // pestaña hace después (clics, avisos que se cargan más tarde) sigue apuntando al cuerpo visible.
+      const nuevo = document.createElement("div");
+      nuevo.style.cssText = `position:absolute;visibility:hidden;width:${el.clientWidth}px`;
+      nuevo.className = el.className.replace(/\bfade-in\b/, "").trim();
+      el.parentElement!.appendChild(nuevo);
+      await p.render(nuevo, nivel, cod);
+      if (!el.isConnected) {          // mientras tanto se ha vuelto a dibujar el panel
+        nuevo.remove();
+        return;
+      }
+      nuevo.removeAttribute("style");
+      nuevo.id = "drawer-body";
+      el.replaceWith(nuevo);
+      nuevo.scrollTop = scroll;
       return;
     }
     await p.render(el, nivel, cod);

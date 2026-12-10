@@ -11,7 +11,6 @@ const PARAMS: Record<string, string> = {
   tasa_ahorro: "Parte de la renta que ahorra un hogar",
   umbral_esfuerzo_ley: "Umbral de esfuerzo de la Ley 12/2023 (zona tensionada)",
   incluir_suministros: "¿El criterio de esfuerzo incluye suministros? (si no, es una cota inferior)",
-  n_similares: "Municipios parecidos que se muestran",
 };
 
 const fecha = (iso: string) => {
@@ -25,13 +24,13 @@ export async function vistaMetodologia(el: HTMLElement) {
   const val = (v: any) => (typeof v === "boolean" ? (v ? "sí" : "no") : typeof v === "number" ? (v < 1 && v > 0 ? `${num(v * 100, 0)} %` : num(v, Number.isInteger(v) ? 0 : 2)) : Array.isArray(v) ? v.join(", ") : escapar(JSON.stringify(v)));
   el.innerHTML = `<div class="page"><div class="page-inner">
     <h2>Metodología</h2>
-    <p class="lead">Análisis de la vivienda en ${dq.resumen.municipios} municipios españoles entre ${m.anios[0]} y ${m.anios[m.anios.length - 1]} (comunidades autónomas: ${m.anios_ccaa[0]}–${m.anios_ccaa[m.anios_ccaa.length - 1]}). Los cálculos los hace un pipeline de Python a partir de los CSV procesados; la web solo los muestra (y rehace en el navegador la cuota hipotecaria con otro plazo).</p>
+    <p class="lead">Análisis de la vivienda en ${dq.resumen.municipios} municipios españoles entre ${m.anios[0]} y ${m.anios[m.anios.length - 1]}. Los cálculos los hace un pipeline de Python a partir de los CSV procesados; la web solo los muestra (y rehace en el navegador la cuota hipotecaria con otro plazo).</p>
 
     <h3>Periodos marcados en los gráficos</h3>
     <ul class="prose"><li>${escapar(m.textos_marcas.covid)}</li><li>${escapar(m.textos_marcas.ley_vivienda)}</li></ul>
 
     <h3>Qué responde cada análisis</h3>
-    <div class="grid-3">${Object.entries(m.metodologia).map(([k, x]) => `<div class="box"><div class="meta">${k.toUpperCase()}</div><h4>${escapar(x.titulo)}</h4><p class="meta" style="margin:4px 0 0">${escapar(x.pregunta)}</p></div>`).join("")}</div>
+    <div class="grid-3 centrado">${Object.entries(m.metodologia).map(([k, x]) => `<div class="box"><div class="meta">${k.toUpperCase()}</div><h4>${escapar(x.titulo)}</h4><p class="meta" style="margin:4px 0 0">${escapar(x.pregunta)}</p></div>`).join("")}</div>
 
     <h3>Medias de provincia, comunidad y total</h3>
     <p class="prose">${escapar(m.agregacion.descripcion)}</p>
