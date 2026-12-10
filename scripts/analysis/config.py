@@ -12,15 +12,16 @@ VERSION = "1.0"
 # Rutas
 # ---------------------------------------------------------------------------
 BASE = Path(__file__).resolve().parent            # analysis/
-PROYECTO = BASE.parent                            # raíz del proyecto
+PROYECTO = BASE.parents[1]                        # raíz del proyecto (PROJECT_APD)
+SRC = PROYECTO / "src_csv"
 
-# Fuente de datos: CSV procesados (los mismos que carga Pentaho en MySQL).
-CSV_FACT_MUNICIPIO = PROYECTO / "processed_csv" / "fact_vivienda_municipio.csv"
-CSV_FACT_CCAA = PROYECTO / "processed_csv" / "ccaa" / "fact_vivienda_caa.csv"
-CSV_TERRITORIAL = PROYECTO / "tablas_referencia" / "referencia_territorial.csv"
-CSV_REF_CCAA = PROYECTO / "tablas_referencia" / "referencia_ccaa.csv"
-CSV_REF_PROVINCIAS = PROYECTO / "tablas_referencia" / "referencia_provincias.csv"
-CSV_REF_MUNICIPIOS = PROYECTO / "tablas_referencia" / "referencia_municipios.csv"
+# Fuente de datos: tablas finales (las mismas que carga Pentaho en MySQL).
+CSV_FACT_MUNICIPIO = SRC / "tablas-final" / "fact_vivienda_municipio.csv"
+CSV_FACT_CCAA = SRC / "tablas-final" / "fact_vivienda_caa.csv"
+CSV_TERRITORIAL = SRC / "tablas-referencia" / "referencia_territorial.csv"
+CSV_REF_CCAA = SRC / "tablas-referencia" / "referencia_ccaa.csv"
+CSV_REF_PROVINCIAS = SRC / "tablas-referencia" / "referencia_provincias.csv"
+CSV_REF_MUNICIPIOS = SRC / "tablas-referencia" / "referencia_municipios.csv"
 
 DATA = BASE / "data"
 RAW = DATA / "raw"
