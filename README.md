@@ -384,3 +384,19 @@ cargar_fecha.ktr           →   tabla fecha
 4. **Filtrar 2017-2024**, calcular la **media anual** (*Agrupar por* año) y **redondear** a 3 decimales.
 5. **Unir** los años con el interés (*Merge join*, `LEFT OUTER`). Los años fuera de 2017-2024 se quedan con `tipo_interes` vacío.
 6. **Cargar** `periodo`, `covid`, `ley_vivienda` y `tipo_interes` en `fecha`.
+
+# Diseño del almacén de datos
+
+## Diseño conceptual
+
+El diseño conceptual implementa un esquema de **constelación de hechos**, para mantener el mismo nivel de granularidad en cada tabla, ya que hay datos del análisis que solo están disponibles a nivel de comunidad autónoma. El esquema tiene **dos tablas de hechos** a nivel de año: una para municipios y otra para comunidades autónomas.
+
+![Diseño conceptual del almacén de datos](dise%C3%B1os/dise%C3%B1o%20conceptual.png)
+
+## Diseño lógico
+
+El principal cambio respecto al conceptual es que la dimensión región se divide en **tres tablas jerarquizadas** (municipio, provincia y comunidad autónoma). Así, tanto el código de municipio como el de comunidad son clave primaria de su propia tabla y las tablas de hechos pueden referenciarlos.
+
+![Esquema lógico del almacén de datos](dise%C3%B1os/logico.PNG)
+
+---
