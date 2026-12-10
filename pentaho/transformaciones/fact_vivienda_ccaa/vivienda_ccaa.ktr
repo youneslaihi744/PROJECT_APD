@@ -580,11 +580,21 @@
     </hop>
     <hop>
       <from>Valor JavaScript modificado</from>
+      <to>Filtrar filas</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Filtrar filas</from>
+      <to>dummy</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>dummy</from>
       <to>csv final</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Valor JavaScript modificado</from>
+      <from>dummy</from>
       <to>Salida Tabla</to>
       <enabled>Y</enabled>
     </hop>
@@ -893,7 +903,7 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1024</xloc>
+      <xloc>1232</xloc>
       <yloc>400</yloc>
       <draw>Y</draw>
     </GUI>
@@ -989,7 +999,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
     </remotesteps>
     <GUI>
       <xloc>896</xloc>
-      <yloc>256</yloc>
+      <yloc>272</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
@@ -1018,7 +1028,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
     <fileNameField/>
     <create_parent_folder>Y</create_parent_folder>
     <file>
-      <name>${Internal.Transformation.Filename.Directory}/../../../src_csv/tablas-final/fact_vivienda_caa</name>
+      <name>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\fact_vivienda_caa</name>
       <servlet_output>N</servlet_output>
       <do_not_open_new_file_init>N</do_not_open_new_file_init>
       <extention>csv</extention>
@@ -1129,7 +1139,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1024</xloc>
+      <xloc>1232</xloc>
       <yloc>192</yloc>
       <draw>Y</draw>
     </GUI>
@@ -1145,7 +1155,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/ipv.csv</filename>
+    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\ipv.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1351,7 +1361,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/salario_medio.csv</filename>
+    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\salario_medio.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1425,7 +1435,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/emigracion_ccaa.csv</filename>
+    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\emigracion_ccaa.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1538,7 +1548,7 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <filename>${Internal.Transformation.Filename.Directory}/../../../src_csv/processed_csv/viviendas_terminadas.csv</filename>
+    <filename>C:\Users\mario\Desktop\UNi3\APD\Projecto\data\PROJECT_APD-main\processed_csv\ccaa\viviendas_terminadas.csv</filename>
     <filename_field/>
     <rownum_field/>
     <include_filename>N</include_filename>
@@ -1598,6 +1608,96 @@ if (viviendas_terminadas != null &amp;&amp; Saldo_total != null &amp;&amp; vivie
     <GUI>
       <xloc>64</xloc>
       <yloc>240</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Filtrar filas</name>
+    <type>FilterRows</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <send_true_to>dummy</send_true_to>
+    <send_false_to/>
+    <compare>
+      <condition>
+        <negated>N</negated>
+        <conditions>
+          <condition>
+            <negated>N</negated>
+            <leftvalue>Periodo</leftvalue>
+            <function>&lt;</function>
+            <rightvalue/>
+            <value>
+              <name>constant</name>
+              <type>Integer</type>
+              <text>2025</text>
+              <length>-1</length>
+              <precision>0</precision>
+              <isnull>N</isnull>
+              <mask>####0;-####0</mask>
+            </value>
+          </condition>
+          <condition>
+            <negated>N</negated>
+            <operator>AND</operator>
+            <leftvalue>Periodo</leftvalue>
+            <function>&gt;</function>
+            <rightvalue/>
+            <value>
+              <name>constant</name>
+              <type>Integer</type>
+              <text>2016</text>
+              <length>-1</length>
+              <precision>0</precision>
+              <isnull>N</isnull>
+              <mask>####0;-####0</mask>
+            </value>
+          </condition>
+        </conditions>
+      </condition>
+    </compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>1008</xloc>
+      <yloc>192</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>dummy</name>
+    <type>Dummy</type>
+    <description/>
+    <distribute>N</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>1104</xloc>
+      <yloc>272</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
