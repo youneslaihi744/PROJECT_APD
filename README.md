@@ -10,6 +10,22 @@
 7. - [ ] Investigar nulos de la fila 6 para la memoria 
 8. -  [X] Sacar diseño lógico. 
 
+# Diseño del almacén de datos
+
+## Diseño conceptual
+
+El diseño conceptual implementa un esquema de **constelación de hechos**, para mantener el mismo nivel de granularidad en cada tabla, ya que hay datos del análisis que solo están disponibles a nivel de comunidad autónoma. El esquema tiene **dos tablas de hechos** a nivel de año: una para municipios y otra para comunidades autónomas.
+
+![Diseño conceptual del almacén de datos](dise%C3%B1os/conceptual.png)
+
+## Diseño lógico
+
+El principal cambio respecto al conceptual es que la dimensión región se divide en **tres tablas jerarquizadas** (municipio, provincia y comunidad autónoma). Así, tanto el código de municipio como el de comunidad son clave primaria de su propia tabla y las tablas de hechos pueden referenciarlos.
+
+![Esquema lógico del almacén de datos](dise%C3%B1os/logico.PNG)
+
+---
+
 # Transformaciones de Pentaho (PDI / Kettle)
 
 En este proyecto usamos **Pentaho Data Integration** para limpiar y preparar los datos que descargamos de las fuentes oficiales (INE y otras) antes de cargarlos en las tablas finales. Cada bloque de datos tiene su propia transformación (`.ktr`), y aquí se explica qué hace cada una, con una captura del flujo y los pasos debajo.
