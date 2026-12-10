@@ -1,4 +1,6 @@
 # Análisis de la Vivienda
+
+
 # Nulos
 
 1. - [X] Usar años a partir de 2017 hasta 2024, menor cantidad de nulos.
@@ -9,6 +11,66 @@
 6. - [X] Borrar estos municipios : 22125 4102 8102 18021 8172 38028 41059 28113 28013 28014 , nulos  tasa_empleo, actividad_economica, desempleo y infracciones penales
 7. - [ ] Investigar nulos de la fila 6 para la memoria 
 8. -  [X] Sacar diseño lógico. 
+
+# Estructura del repositorio
+
+Este repositorio contiene el trabajo completo del proyecto: los datos originales, las transformaciones de Pentaho que los limpian, el almacén de datos, el análisis en Python y la web con los resultados (publicada en [project-apd-two.vercel.app](https://project-apd-two.vercel.app)).
+
+El flujo del trabajo sigue este orden: los datos originales (`src_csv`) se limpian con Pentaho (`pentaho`), se guardan como CSV procesados y se cargan en el almacén de datos (`scripts/SQL_scripts`). Después se analizan con Python (`scripts/analysis`) y los resultados se muestran en la web (`web`).
+
+```
+PROJECT_APD-main/
+├── README.md
+├── diseños/                          # esquemas del almacén de datos
+│   ├── conceptual.png
+│   └── logico.PNG
+├── src_csv/                          # todos los datos
+│   ├── (CSV y Excel originales)      #   ficheros descargados de INE, Banco de España, Nastat, EMAL...
+│   ├── Hospital_csv/                 #   Catálogo Nacional de Hospitales (un fichero por año)
+│   ├── tablas-referencia/            #   tablas propias de códigos y nombres (municipios, provincias, CCAA)
+│   ├── processed_csv/                #   resultado de las transformaciones de Pentaho
+│   └── tablas-final/                 #   tablas de hechos que se cargan en el almacén
+├── pentaho/
+│   ├── transformaciones/             # un .ktr por cada bloque de datos
+│   │   ├── aspectos_economicos/
+│   │   ├── aspectos_sociales/
+│   │   ├── demografia/
+│   │   ├── turismo/
+│   │   ├── centro_sanitarios/
+│   │   ├── viviendas_ccaa/
+│   │   ├── fact_vivienda/            #   tabla de hechos de municipios
+│   │   ├── fact_vivienda_ccaa/       #   tabla de hechos de comunidades
+│   │   └── cargar_dimensiones/       #   dimensiones de región y fecha
+│   └── jobs/                         # flujos que encadenan transformaciones (subir_db.kjb, demografía)
+├── scripts/
+│   ├── SQL_scripts/                  # creación de las tablas del almacén en MySQL
+│   ├── deteccion_outliers/           # detección de valores atípicos (Python)
+│   ├── transformacion-datos-enriquecimiento/  # tripletas schema.org y enlace con Wikidata
+│   └── analysis/                     # pipeline de análisis en Python (run_all.py)
+│       ├── modules/                  #   un script por pregunta del análisis
+│       ├── reports/                  #   informes en markdown
+│       └── data/                     #   geometrías de apoyo
+├── outliers/                         # CSV con los valores atípicos marcados
+├── web/                              # web con mapa y gráficos (Vite + TypeScript + D3)
+│   ├── src/                          #   código de la web
+│   └── public/data/                  #   JSON generados por el análisis
+└── img/                              # capturas de las transformaciones usadas en este README
+```
+
+| Carpeta | Qué contiene |
+|---|---|
+| `diseños` | Diseño conceptual y lógico del almacén de datos. |
+| `src_csv` | Datos originales, tablas de referencia, CSV ya procesados y las tablas de hechos finales. |
+| `pentaho` | Transformaciones (`.ktr`) y jobs (`.kjb`) para limpiar, unir y cargar los datos. Se explican más abajo. |
+| `scripts/SQL_scripts` | Scripts SQL que crean las dimensiones y las tablas de hechos. |
+| `scripts/deteccion_outliers` | Script que busca valores atípicos con IQR, Isolation Forest, LOF y DBSCAN. |
+| `scripts/transformacion-datos-enriquecimiento` | Cuaderno que transforma la tabla de comunidades a tripletas con schema.org (`.ttl`) y las enlaza con Wikidata. |
+| `scripts/analysis` | Cálculo de los indicadores (esfuerzo, comprar o alquilar, zona tensionada...) y exportación a JSON para la web. |
+| `outliers` | Resultado de la detección de atípicos sobre las tablas de hechos. |
+| `web` | Aplicación web con el mapa de España y los gráficos. |
+| `img` | Imágenes de los flujos de Pentaho que se enseñan en este README. |
+
+---
 
 # Diseño del almacén de datos
 
