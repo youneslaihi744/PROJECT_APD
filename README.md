@@ -391,7 +391,7 @@ cargar_fecha.ktr           →   tabla fecha
 
 El diseño conceptual implementa un esquema de **constelación de hechos**, para mantener el mismo nivel de granularidad en cada tabla, ya que hay datos del análisis que solo están disponibles a nivel de comunidad autónoma. El esquema tiene **dos tablas de hechos** a nivel de año: una para municipios y otra para comunidades autónomas.
 
-![Diseño conceptual del almacén de datos](dise%C3%B1os/dise%C3%B1o%20conceptual.png)
+![Diseño conceptual del almacén de datos](dise%C3%B1os/conceptual.png)
 
 ## Diseño lógico
 
